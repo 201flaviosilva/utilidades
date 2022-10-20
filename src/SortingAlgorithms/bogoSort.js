@@ -1,4 +1,4 @@
-import { arrayShuffle, arrayIsSorted } from "../Array/index.js";
+import { shuffle, isSorted } from "../Array/index.js";
 
 /**
  * Sort given array using the Selection Sort algorithm
@@ -11,8 +11,8 @@ import { arrayShuffle, arrayIsSorted } from "../Array/index.js";
  * @memberof SortingAlgorithms
  */
 export function bogoSort(arr) {
-	while (!arrayIsSorted(arr)) {
-		arr = arrayShuffle(arr);
+	while (!isSorted(arr)) {
+		arr = shuffle(arr);
 	}
 
 	return arr;

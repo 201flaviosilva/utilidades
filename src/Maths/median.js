@@ -1,5 +1,5 @@
 import { isEven } from "./isEvenOdd";
-import { arraySortAscending } from "../Array/arraySortAscending";
+import { sortAscending } from "../Array/sortAscending";
 
 /**
  * Returns the median of the givens numbers
@@ -20,7 +20,7 @@ export function median(...numbers) {
 	const { length } = numbers;
 	if (!length) return 0;
 
-	arraySortAscending(numbers, true);
+	sortAscending(numbers, true);
 
 	if (isEven(length)) return (numbers[length / 2 - 1] + numbers[length / 2]) / 2;
 	return numbers[(length - 1) / 2];
