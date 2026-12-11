@@ -15,4 +15,40 @@ describe("Arrays/shuffle.js", () => {
 
 		expect(shuffle(copy)).not.toEqual(mockArrOriginal);
 	});
+
+	it("should return the same array instance when mutating", () => {
+		const arr = [1, 2, 3];
+		expect(shuffle(arr)).toBe(arr);
+	});
+
+	it("should keep the original item references when not mutating", () => {
+		const a = { a: 1 };
+		const b = { b: 2 };
+		const c = { c: 3 };
+		const result = shuffle([a, b, c], false);
+
+		expect(result).toHaveLength(3);
+		expect(result).toContain(a);
+		expect(result).toContain(b);
+		expect(result).toContain(c);
+	});
+
+	it.each([true, false])("should produce a uniform distribution (mutateOriginal=%s)", (mutateOriginal) => {
+		const size = 10;
+		const runs = 20000;
+		const positionsOfFirst = new Array(size).fill(0);
+
+		for (let i = 0; i < runs; i++) {
+			const arr = Array.from({ length: size }, (_, index) => index);
+			const result = shuffle(arr, mutateOriginal);
+			positionsOfFirst[result.indexOf(0)]++;
+		}
+
+		// Expected 2000 per position; Fisher-Yates stays well within ±20%
+		const expected = runs / size;
+		for (const count of positionsOfFirst) {
+			expect(count).toBeGreaterThan(expected * 0.8);
+			expect(count).toBeLessThan(expected * 1.2);
+		}
+	});
 });

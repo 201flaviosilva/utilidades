@@ -1,31 +1,33 @@
 import { Maths } from "./src/main";
-const { invertedLerp } = Maths;
+const { invertedLerp, lerp } = Maths;
 
 describe("Maths/invertedLerp.js", () => {
-	it("should return correct value when value is within the range", () => {
-		const value = 5;
-		const start = 0;
-		const end = 10;
-		const expectedResult = 0.5;
-
-		expect(invertedLerp(value, start, end)).toEqual(expectedResult);
+	it.each([
+		[-10, 0],
+		[0, 0],
+		[2.5, 0.25],
+		[5, 0.5],
+		[10, 1],
+		[100, 1],
+	])("invertedLerp(%s, 0, 10) returns %s", (value, expected) => {
+		expect(invertedLerp(value, 0, 10)).toBe(expected);
 	});
 
-	it("should return 0 when value is less than the start of the range", () => {
-		const value = -10;
-		const start = 0;
-		const end = 10;
-		const expectedResult = 0;
-
-		expect(invertedLerp(value, start, end)).toEqual(expectedResult);
+	it("works with ranges that do not start at 0", () => {
+		expect(invertedLerp(15, 10, 20)).toBe(0.5);
+		expect(invertedLerp(-5, -10, 0)).toBe(0.5);
 	});
 
-	it("should return 1 when value is greater than the end of the range", () => {
-		const value = 100;
-		const start = 0;
-		const end = 10;
-		const expectedResult = 1;
+	it("works with a reversed range", () => {
+		expect(invertedLerp(2.5, 10, 0)).toBe(0.75);
+		expect(invertedLerp(20, 10, 0)).toBe(0);
+	});
 
-		expect(invertedLerp(value, start, end)).toEqual(expectedResult);
+	it("is the inverse of lerp", () => {
+		expect(invertedLerp(lerp(0.3, 20, 80), 20, 80)).toBeCloseTo(0.3, 10);
+	});
+
+	it("returns NaN when start equals end", () => {
+		expect(invertedLerp(5, 5, 5)).toBeNaN();
 	});
 });

@@ -1,47 +1,64 @@
 import { isFalsy, isTruthy } from "./src/main";
 
+const falsyValues = [
+	["false", false],
+	["an empty string", ""],
+	["0", 0],
+	["-0", -0],
+	["0n", 0n],
+	["null", null],
+	["undefined", undefined],
+	["NaN", NaN],
+	["an empty array", []],
+	["an empty object", {}],
+];
+
+const truthyValues = [
+	["true", true],
+	["a non-empty string", "Beep"],
+	["a space", " "],
+	["1", 1],
+	["-1", -1],
+	["Infinity", Infinity],
+	["an object with keys", { dog: "Lua" }],
+	["a non-empty array", ["Snoopy", "Ninica", "Lua"]],
+	["a function", () => { }],
+];
+
 describe("isTruthyFalsy.js", () => {
 	describe("isFalsy", () => {
-		it("should return true for a falsy value", () => {
-			expect(isFalsy(false)).toBe(true);
-			expect(isFalsy("")).toBe(true);
-			expect(isFalsy(0)).toBe(true);
-			expect(isFalsy([])).toBe(true);
-			expect(isFalsy({})).toBe(true);
-			expect(isFalsy(null)).toBe(true);
-			expect(isFalsy(undefined)).toBe(true);
-			expect(isFalsy(NaN)).toBe(true);
+		it.each(falsyValues)("returns true for %s", (_, value) => {
+			expect(isFalsy(value)).toBe(true);
 		});
 
-		it("should return false for a truthy value", () => {
-			expect(isFalsy(true)).toBe(false);
-			expect(isFalsy("Beep")).toBe(false);
-			expect(isFalsy(1)).toBe(false);
-			expect(isFalsy({ dog: "Lua" })).toBe(false);
-			expect(isFalsy(["Snoopy", "Ninica", "Lua"])).toBe(false);
-			expect(isFalsy(console)).toBe(false);
+		it.each(truthyValues)("returns false for %s", (_, value) => {
+			expect(isFalsy(value)).toBe(false);
+		});
+
+		it("treats objects without own enumerable keys (Date, Map) as falsy", () => {
+			expect(isFalsy(new Date())).toBe(true);
+			expect(isFalsy(new Map([["a", 1]]))).toBe(true);
+		});
+
+		it("returns true when reading the keys of the object throws", () => {
+			const throwing = new Proxy({}, { ownKeys() { throw new Error("no keys"); } });
+			expect(isFalsy(throwing)).toBe(true);
 		});
 	});
 
 	describe("isTruthy", () => {
-		it("should return false for a falsy value", () => {
-			expect(isTruthy(false)).toBe(false);
-			expect(isTruthy("")).toBe(false);
-			expect(isTruthy(0)).toBe(false);
-			expect(isTruthy([])).toBe(false);
-			expect(isTruthy({})).toBe(false);
-			expect(isTruthy(null)).toBe(false);
-			expect(isTruthy(undefined)).toBe(false);
-			expect(isTruthy(NaN)).toBe(false);
+		it.each(falsyValues)("returns false for %s", (_, value) => {
+			expect(isTruthy(value)).toBe(false);
 		});
 
-		it("should return true for a truthy value", () => {
-			expect(isTruthy(true)).toBe(true);
-			expect(isTruthy("Beep")).toBe(true);
-			expect(isTruthy(1)).toBe(true);
-			expect(isTruthy({ dog: "Lua" })).toBe(true);
-			expect(isTruthy(["Snoopy", "Ninica", "Lua"])).toBe(true);
-			expect(isTruthy(console)).toBe(true);
+		it.each(truthyValues)("returns true for %s", (_, value) => {
+			expect(isTruthy(value)).toBe(true);
+		});
+
+		it("is always the opposite of isFalsy", () => {
+			[...falsyValues, ...truthyValues].forEach(([, value]) => {
+				expect(isTruthy(value)).toBe(!isFalsy(value));
+			});
 		});
 	});
 });

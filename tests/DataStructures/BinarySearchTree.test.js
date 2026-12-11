@@ -1,14 +1,27 @@
 import { describe, expect, it, test } from "vitest";
 import { DataStructures } from "./src/main";
-const { BinarySearchTree, BinarySearchTreeInstance, BSTNode: Node } = DataStructures;
+const { BinarySearchTree, BSTNode: Node } = DataStructures;
 
-describe("BinarySearchTree.js", () => {
+/**
+ * Returns the values of a (sub)tree in order (left, node, right).
+ * For a valid binary search tree the result is sorted ascending.
+ */
+const inOrder = (node, out = []) => {
+	if (node) {
+		inOrder(node.left, out);
+		out.push(node.value);
+		inOrder(node.right, out);
+	}
+	return out;
+};
+
+describe("DataStructures/BinarySearchTree.js", () => {
 	/**
 	 * 						100
 	 * 					/		\
 	 * 				50			125
 	 *		          \			/   \
-	 * 				  75	  111	150		
+	 * 				  75	  111	150
 	 * 				 /  \
 	 * 				66   88
 	 */
@@ -24,30 +37,46 @@ describe("BinarySearchTree.js", () => {
 				expect(bst).toMatchSnapshot();
 			});
 
-			it("should the root node have the given value", () => {
+			it("creates a tree with a single root node from a number", () => {
 				const bst = new BinarySearchTree(100);
 
 				expect(bst.root).toBeInstanceOf(Node);
 				expect(bst.root.value).toBe(100);
 				expect(bst.root.left).toBe(null);
 				expect(bst.root.right).toBe(null);
-
 				expect(bst.count).toBe(1);
 			});
 
-			it("should the root node have the given array [100, 50, 125]", () => {
+			it("creates a tree with 0 as root (falsy value is still added)", () => {
+				const bst = new BinarySearchTree(0);
+
+				expect(bst.root.value).toBe(0);
+				expect(bst.count).toBe(1);
+			});
+
+			it("adds the items of an array in order [100, 50, 125]", () => {
 				const bst = new BinarySearchTree([100, 50, 125]);
 
 				expect(bst.root).toBeInstanceOf(Node);
 				expect(bst.root.value).toBe(100);
 				expect(bst.root.left.value).toBe(50);
 				expect(bst.root.right.value).toBe(125);
-
 				expect(bst.count).toBe(3);
 			});
 
-			it("should throw an error if the value is not a number", () => {
-				expect(() => new BinarySearchTree("A")).toThrow("Node value must be a number.");
+			it("creates an empty tree from an empty array", () => {
+				const bst = new BinarySearchTree([]);
+
+				expect(bst.root).toBeNull();
+				expect(bst.count).toBe(0);
+			});
+
+			it.each(["A", false])("throws when the value is not a number (%s)", (value) => {
+				expect(() => new BinarySearchTree(value)).toThrow("Node value must be a number.");
+			});
+
+			it("throws when an item of the array is not a number", () => {
+				expect(() => new BinarySearchTree([1, "A"])).toThrow("Node value must be a number.");
 			});
 
 			it("should match a full tree with the snapshot", () => {
@@ -55,47 +84,50 @@ describe("BinarySearchTree.js", () => {
 
 				expect(bst).toMatchSnapshot();
 			});
+
+			it("keeps the values sorted in order", () => {
+				const bst = new BinarySearchTree(values);
+
+				expect(inOrder(bst.root)).toEqual([50, 66, 75, 88, 100, 111, 125, 150]);
+			});
 		});
 
 		describe("add()", () => {
-			it("should add a single value to the left [10, 5]", () => {
+			it("adds a smaller value to the left [10, 5]", () => {
 				const bst = new BinarySearchTree(10);
-
-				const root = bst.root;
-				expect(root.value).toBe(10);
 
 				bst.add(5);
-				const n1 = root.left;
-				expect(n1.value).toBe(5);
+				expect(bst.root.left.value).toBe(5);
+				expect(bst.root.right).toBeNull();
+				expect(bst.count).toBe(2);
 			});
 
-			it("should add a single value to the right [10, 20]", () => {
+			it("adds a bigger value to the right [10, 20]", () => {
 				const bst = new BinarySearchTree(10);
 
-				const root = bst.root;
-				expect(root.value).toBe(10);
-
 				bst.add(20);
-				const n1 = root.right;
-				expect(n1.value).toBe(20);
+				expect(bst.root.right.value).toBe(20);
+				expect(bst.root.left).toBeNull();
+				expect(bst.count).toBe(2);
 			});
 
-			it("should add a single value to the left and right [10, 5, 20]", () => {
-				const bst = new BinarySearchTree(10);
+			it("adds the first value as root of an empty tree", () => {
+				const bst = new BinarySearchTree();
 
-				const root = bst.root;
-				expect(root.value).toBe(10);
-
-				bst.add(5);
-				const l1 = root.left;
-				expect(l1.value).toBe(5);
-
-				bst.add(20);
-				const r1 = root.right;
-				expect(r1.value).toBe(20);
+				bst.add(7);
+				expect(bst.root.value).toBe(7);
+				expect(bst.count).toBe(1);
 			});
 
-			it("should not add a value that already exists", () => {
+			it("returns the tree, to allow chaining", () => {
+				const bst = new BinarySearchTree();
+
+				expect(bst.add(10)).toBe(bst);
+				bst.add(5).add(20);
+				expect(inOrder(bst.root)).toEqual([5, 10, 20]);
+			});
+
+			it("does not insert a value that already exists", () => {
 				const bst = new BinarySearchTree(0);
 
 				bst.add(0);
@@ -104,142 +136,148 @@ describe("BinarySearchTree.js", () => {
 				expect(bst.root.right).toBe(null);
 			});
 
-			test("[E2E] should add multiples mixed values: [100, 50, 125, 111, 75, 66, 150, 88]", () => {
-				const bst = new BinarySearchTree();
+			it.fails("known bug: adding a duplicate value still increments count", () => {
+				const bst = new BinarySearchTree([10, 5]);
 
-				bst.add(100);
-				bst.add(50); // left
-				bst.add(125); // right
-				bst.add(111); // right -> left
-				bst.add(75); // left -> right
-				bst.add(66); // left -> right -> left
-				bst.add(150); // right -> right
-				bst.add(88); // left -> right -> right
+				bst.add(5);
+				expect(bst.count).toBe(2);
+			});
+
+			it.each(["A", false])("throws when the value is not a number (%s)", (value) => {
+				const bst = new BinarySearchTree(10);
+
+				expect(() => bst.add(value)).toThrow("Node value must be a number.");
+				expect(bst.count).toBe(1);
+			});
+
+			test("[E2E] places multiple mixed values: [100, 50, 125, 111, 75, 66, 150, 88]", () => {
+				const bst = new BinarySearchTree();
+				values.forEach((v) => bst.add(v));
 
 				const root = bst.root;
 				expect(root.value).toBe(100);
-
-				const left = root.left;
-				expect(left.value).toBe(50);
-
-				const right = root.right;
-				expect(right.value).toBe(125);
-
-				const rightLeft = right.left;
-				expect(rightLeft.value).toBe(111);
-
-				const leftRight = left.right;
-				expect(leftRight.value).toBe(75);
-
-				const leftRightLeft = leftRight.left;
-				expect(leftRightLeft.value).toBe(66);
-
-				const rightRight = right.right;
-				expect(rightRight.value).toBe(150);
-
-				const leftRightRight = leftRight.right;
-				expect(leftRightRight.value).toBe(88);
+				expect(root.left.value).toBe(50); // left
+				expect(root.right.value).toBe(125); // right
+				expect(root.right.left.value).toBe(111); // right -> left
+				expect(root.left.right.value).toBe(75); // left -> right
+				expect(root.left.right.left.value).toBe(66); // left -> right -> left
+				expect(root.right.right.value).toBe(150); // right -> right
+				expect(root.left.right.right.value).toBe(88); // left -> right -> right
+				expect(bst.count).toBe(8);
 			});
 		});
 
 		describe("smaller()", () => {
-			it("should return the smallest value in the tree", () => {
+			it("returns the smallest value in the tree", () => {
 				const bst = new BinarySearchTree(values);
 				expect(bst.smaller()).toBe(50);
 			});
 
-			it("should return the smallest value in the tree from a given value", () => {
+			it.each([
+				[100, 50],
+				[50, 50],
+				[125, 111],
+				[111, 111],
+				[75, 66],
+				[66, 66],
+				[150, 150],
+				[88, 88],
+			])("returns the smallest value of the subtree of %i → %i", (value, expected) => {
 				const bst = new BinarySearchTree(values);
-				expect(bst.smaller(100)).toBe(50);
-				expect(bst.smaller(50)).toBe(50);
-				expect(bst.smaller(125)).toBe(111);
-				expect(bst.smaller(111)).toBe(111);
-				expect(bst.smaller(75)).toBe(66);
-				expect(bst.smaller(66)).toBe(66);
-				expect(bst.smaller(150)).toBe(150);
-				expect(bst.smaller(88)).toBe(88);
+				expect(bst.smaller(value)).toBe(expected);
 			});
 
-			it("should return undefined if the tree is empty", () => {
+			it("returns undefined if the tree is empty", () => {
 				const bst = new BinarySearchTree();
 				expect(bst.smaller()).toBeUndefined();
 			});
 
-			it("should return null if the value is not in the tree", () => {
+			it.each([0, -100, 55, 1000])("returns null when %i is not in the tree", (value) => {
 				const bst = new BinarySearchTree(values);
+				expect(bst.smaller(value)).toBeNull();
+			});
 
-				expect(bst.smaller(0)).toBeNull();
-				expect(bst.smaller(-100)).toBeNull();
-				expect(bst.smaller(55)).toBeNull();
-				expect(bst.smaller(1000)).toBeNull();
+			it("throws when the given value is not a number", () => {
+				const bst = new BinarySearchTree(values);
+				expect(() => bst.smaller("A")).toThrow("Value need to be a number!");
 			});
 		});
 
 		describe("larger()", () => {
-			it("should return the largest value in the tree", () => {
+			it("returns the largest value in the tree", () => {
 				const bst = new BinarySearchTree(values);
 				expect(bst.larger()).toBe(150);
 			});
 
-			it("should return the largest value in the tree from a given value", () => {
+			it.each([
+				[100, 150],
+				[50, 88],
+				[125, 150],
+				[111, 111],
+				[75, 88],
+				[66, 66],
+				[150, 150],
+				[88, 88],
+			])("returns the largest value of the subtree of %i → %i", (value, expected) => {
 				const bst = new BinarySearchTree(values);
-				expect(bst.larger(100)).toBe(150);
-				expect(bst.larger(50)).toBe(88);
-				expect(bst.larger(125)).toBe(150);
-				expect(bst.larger(111)).toBe(111);
-				expect(bst.larger(75)).toBe(88);
-				expect(bst.larger(66)).toBe(66);
-				expect(bst.larger(150)).toBe(150);
-				expect(bst.larger(88)).toBe(88);
+				expect(bst.larger(value)).toBe(expected);
 			});
 
-			it("should return undefined if the tree is empty", () => {
+			it("returns undefined if the tree is empty", () => {
 				const bst = new BinarySearchTree();
 				expect(bst.larger()).toBeUndefined();
 			});
 
-			it("should return null if the value is not in the tree", () => {
+			it.each([0, -100, 55, 1000])("returns null when %i is not in the tree", (value) => {
 				const bst = new BinarySearchTree(values);
+				expect(bst.larger(value)).toBeNull();
+			});
 
-				expect(bst.larger(0)).toBeNull();
-				expect(bst.larger(-100)).toBeNull();
-				expect(bst.larger(55)).toBeNull();
-				expect(bst.larger(1000)).toBeNull();
-			})
+			it("throws when the given value is not a number", () => {
+				const bst = new BinarySearchTree(values);
+				expect(() => bst.larger("A")).toThrow("Value need to be a number!");
+			});
 		});
 
 		describe("search()", () => {
-			it("should return the node/value", () => {
+			it.each(values)("returns the node holding %i", (value) => {
 				const bst = new BinarySearchTree(values);
+				const node = bst.search(value);
 
-				expect(bst.search(100)).toBeInstanceOf(Node);
+				expect(node).toBeInstanceOf(Node);
+				expect(node.value).toBe(value);
+			});
 
-				expect(bst.search(100).value).toBe(100);
-				expect(bst.search(50).value).toBe(50);
-				expect(bst.search(125).value).toBe(125);
-				expect(bst.search(150).value).toBe(150);
-				expect(bst.search(88).value).toBe(88);
+			it("returns true instead of the node when returnNode is false", () => {
+				const bst = new BinarySearchTree(values);
 
 				expect(bst.search(100, false)).toBe(true);
-				expect(bst.search(50, false)).toBe(true);
-				expect(bst.search(125, false)).toBe(true);
+				expect(bst.search(88, false)).toBe(true);
 			});
 
-			it("should return undefined if the tree is empty", () => {
+			it("finds a root holding 0", () => {
+				const bst = new BinarySearchTree([0, -1, 1]);
+				expect(bst.search(0, false)).toBe(true);
+			});
+
+			it("returns undefined if the tree is empty", () => {
 				const bst = new BinarySearchTree();
-				expect(bst.search()).toBeUndefined();
+				expect(bst.search(5)).toBeUndefined();
 			});
 
-			it("should return null if the value is not in the tree", () => {
+			it("returns undefined on an empty tree even for an invalid value (validation only runs on a non-empty tree)", () => {
+				const bst = new BinarySearchTree();
+				expect(bst.search("A")).toBeUndefined();
+			});
+
+			it.each([0, -100, 55, 1000])("returns null when %i is not in the tree", (value) => {
 				const bst = new BinarySearchTree(values);
 
-				expect(bst.search(0)).toBeNull();
-				expect(bst.search(-100)).toBeNull();
-				expect(bst.search(55)).toBeNull();
-				expect(bst.search(1000)).toBeNull();
+				expect(bst.search(value)).toBeNull();
+				expect(bst.search(value, false)).toBeNull();
 			});
 
-			it("should return a error if the value is not a number", () => {
+			it("throws when the value is not a number", () => {
 				const bst = new BinarySearchTree(values);
 
 				expect(() => bst.search("A")).toThrowError("Value need to be a number!");
@@ -247,29 +285,40 @@ describe("BinarySearchTree.js", () => {
 		});
 
 		describe("delete()", () => {
-			it("should remove the root node", () => {
+			it("removes the only (root) node", () => {
 				const bst = new BinarySearchTree(100);
 
 				bst.delete(100);
+				expect(bst.root).toBeNull();
 				expect(bst.search(100)).toBeUndefined();
 				expect(bst.count).toBe(0);
 			});
 
-			it("should remove an no child node", () => {
+			it("removes leaf nodes on the left and on the right", () => {
 				const bst = new BinarySearchTree([100, 50, 150]);
 
-				// Left
 				bst.delete(50);
 				expect(bst.search(50)).toBeNull();
+				expect(bst.root.left).toBeNull();
 				expect(bst.count).toBe(2);
 
-				// Right
 				bst.delete(150);
 				expect(bst.search(150)).toBeNull();
+				expect(bst.root.right).toBeNull();
 				expect(bst.count).toBe(1);
 			});
 
-			it("should remove the root node with one left child", () => {
+			it("removes a deep leaf node (88)", () => {
+				const bst = new BinarySearchTree(values);
+
+				bst.delete(88);
+				expect(bst.search(88)).toBeNull();
+				expect(bst.root.left.right.right).toBeNull();
+				expect(inOrder(bst.root)).toEqual([50, 66, 75, 100, 111, 125, 150]);
+				expect(bst.count).toBe(7);
+			});
+
+			it("removes the root node with one left child", () => {
 				const bst = new BinarySearchTree([100, 50]);
 
 				bst.delete(100);
@@ -278,43 +327,130 @@ describe("BinarySearchTree.js", () => {
 				expect(bst.count).toBe(1);
 			});
 
-			it("should remove an one child node on the left", () => {
+			it("removes the root node with one right child", () => {
+				const bst = new BinarySearchTree([100, 150]);
+
+				bst.delete(100);
+				expect(bst.root.value).toBe(150);
+				expect(bst.count).toBe(1);
+			});
+
+			it("removes a node with one child on the left", () => {
 				const bst = new BinarySearchTree([100, 50, 25]);
 
 				bst.delete(50);
 				expect(bst.search(50)).toBeNull();
-
 				expect(bst.root.left.value).toBe(25);
 				expect(bst.count).toBe(2);
 			});
 
-			it("should remove an one child node on the right", () => {
+			it("removes a node with one child on the right", () => {
 				const bst = new BinarySearchTree([100, 125, 150]);
 
 				bst.delete(125);
 				expect(bst.search(125)).toBeNull();
-
 				expect(bst.root.right.value).toBe(150);
 				expect(bst.count).toBe(2);
 			});
 
-			it("should remove a node with two children", () => {
+			it("removes a deep node with one child (50 → 75 subtree moves up)", () => {
+				const bst = new BinarySearchTree(values);
+
+				bst.delete(50);
+				expect(bst.root.left.value).toBe(75);
+				expect(inOrder(bst.root)).toEqual([66, 75, 88, 100, 111, 125, 150]);
+				expect(bst.count).toBe(7);
+			});
+
+			it("removes a right child with two children", () => {
 				const bst = new BinarySearchTree(values);
 
 				bst.delete(125);
 				expect(bst.search(125)).toBeNull();
-
 				expect(bst.root.right.value).toBe(111);
 				expect(bst.root.right.left).toBeNull();
 				expect(bst.root.right.right.value).toBe(150);
+				expect(inOrder(bst.root)).toEqual([50, 66, 75, 88, 100, 111, 150]);
 				expect(bst.count).toBe(7);
 			});
 
-			it("should return null if node is not found", () => {
-				const bst = new BinarySearchTree(values);
-				expect(bst.delete(0, true)).toBeNull();
+			it("removes a left child with two children", () => {
+				const bst = new BinarySearchTree([100, 50, 25, 75, 125]);
+
+				bst.delete(50);
+				expect(bst.search(50)).toBeNull();
+				expect(inOrder(bst.root)).toEqual([25, 75, 100, 125]);
+				expect(bst.count).toBe(4);
 			});
-		})
+
+			it.fails("known bug: deleting a node with two children can break the tree order", () => {
+				const bst = new BinarySearchTree([10, 5, 15, 3, 7, 4]);
+
+				bst.delete(5);
+				expect(bst.search(5)).toBeNull();
+				expect(inOrder(bst.root)).toEqual([3, 4, 7, 10, 15]);
+			});
+
+			it.fails("known bug: deleting a root with two children throws instead of removing it", () => {
+				const bst = new BinarySearchTree([10, 5, 15]);
+
+				bst.delete(10);
+				expect(inOrder(bst.root)).toEqual([5, 15]);
+				expect(bst.count).toBe(2);
+			});
+
+			it("returns the tree, to allow chaining", () => {
+				const bst = new BinarySearchTree([10, 5, 15]);
+
+				expect(bst.delete(5)).toBe(bst);
+				expect(bst.delete(99)).toBe(bst);
+			});
+
+			it("returns the deleted node when returnNode is true", () => {
+				const bst = new BinarySearchTree([10, 5, 15]);
+				const node = bst.delete(15, true);
+
+				expect(node).toBeInstanceOf(Node);
+				expect(node.value).toBe(15);
+				expect(bst.search(15)).toBeNull();
+			});
+
+			it("does nothing and returns null (returnNode) when the value is not in the tree", () => {
+				const bst = new BinarySearchTree(values);
+
+				expect(bst.delete(0, true)).toBeNull();
+				expect(bst.count).toBe(8);
+			});
+
+			it("does nothing on an empty tree", () => {
+				const bst = new BinarySearchTree();
+
+				expect(bst.delete(1)).toBe(bst);
+				expect(bst.delete(1, true)).toBeUndefined();
+				expect(bst.count).toBe(0);
+			});
+
+			it("throws when the value is not a number", () => {
+				const bst = new BinarySearchTree(values);
+
+				expect(() => bst.delete("A")).toThrow("Value need to be a number!");
+				expect(bst.count).toBe(8);
+			});
+		});
+
+		describe("toString()", () => {
+			it("returns the tree as JSON indented with 2 spaces", () => {
+				const bst = new BinarySearchTree(1);
+				const str = bst.toString();
+
+				expect(JSON.parse(str)).toEqual({ root: { value: 1, left: null, right: null }, count: 1 });
+				expect(str).toBe(JSON.stringify({ root: { value: 1, left: null, right: null }, count: 1 }, null, 2));
+			});
+
+			it("returns an empty tree as JSON", () => {
+				expect(JSON.parse(new BinarySearchTree().toString())).toEqual({ root: null, count: 0 });
+			});
+		});
 	});
 
 	describe("Node", () => {
@@ -327,10 +463,16 @@ describe("BinarySearchTree.js", () => {
 			expect(node).toMatchSnapshot();
 		});
 
-		it("should return a error if the value is not a number", () => {
+		it("accepts 0 as value", () => {
+			expect(new Node(0).value).toBe(0);
+		});
+
+		it("throws when the value is undefined", () => {
 			expect(() => new Node()).toThrowError("Node value cannot be undefined.");
-			expect(() => new Node(false)).toThrowError("Node value must be a number.");
-			expect(() => new Node("A")).toThrowError("Node value must be a number.");
+		});
+
+		it.each([false, "A"])("throws when the value is not a number (%s)", (value) => {
+			expect(() => new Node(value)).toThrowError("Node value must be a number.");
 		});
 	});
 });

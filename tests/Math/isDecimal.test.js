@@ -2,23 +2,16 @@ import { Maths } from "./src/main";
 const { isDecimal } = Maths;
 
 describe("Maths/isDecimal.js", () => {
-	it("should return true", () => {
-		expect(isDecimal(1.5)).toBe(true);
-		expect(isDecimal(-2.5)).toBe(true);
-		expect(isDecimal(0.0000001)).toBe(true);
+	it.each([1.5, -2.5, -0.1, 0.0000001, Number.EPSILON])("returns true for %s", (number) => {
+		expect(isDecimal(number)).toBe(true);
 	});
 
-	it("should return false", () => {
-		expect(isDecimal(1)).toBe(false);
-		expect(isDecimal(0)).toBe(false);
-		expect(isDecimal(-2)).toBe(false);
-		expect(isDecimal(2.0)).toBe(false);
+	it.each([1, 0, -0, -2, 2.0, 1e21, Number.MAX_SAFE_INTEGER])("returns false for %s", (number) => {
+		expect(isDecimal(number)).toBe(false);
 	});
 
-	it("should throw an error", () => {
-		expect(() => isDecimal("abc")).toThrow("Input must be a finite number");
-		expect(() => isDecimal(NaN)).toThrow("Input must be a finite number");
-		expect(() => isDecimal(Infinity)).toThrow("Input must be a finite number");
-		expect(() => isDecimal(-Infinity)).toThrow("Input must be a finite number");
+	it.each([["abc"], [NaN], [Infinity], [-Infinity], [null], [undefined], ["1.5"], [[]]])("throws an Error for %j", (input) => {
+		expect(() => isDecimal(input)).toThrow(Error);
+		expect(() => isDecimal(input)).toThrow("Input must be a finite number");
 	});
 });

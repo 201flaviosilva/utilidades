@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`BinarySearchTree.js > BinarySearchTree > constructor() > should match a full tree with the snapshot 1`] = `
+exports[`DataStructures/BinarySearchTree.js > BinarySearchTree > constructor() > should match a full tree with the snapshot 1`] = `
 BinarySearchTree {
   "count": 8,
   "root": Node {
@@ -39,14 +39,14 @@ BinarySearchTree {
 }
 `;
 
-exports[`BinarySearchTree.js > BinarySearchTree > constructor() > should the root be null 1`] = `
+exports[`DataStructures/BinarySearchTree.js > BinarySearchTree > constructor() > should the root be null 1`] = `
 BinarySearchTree {
   "count": 0,
   "root": null,
 }
 `;
 
-exports[`BinarySearchTree.js > Node > should have a value 1`] = `
+exports[`DataStructures/BinarySearchTree.js > Node > should have a value 1`] = `
 Node {
   "left": null,
   "right": null,

@@ -2,16 +2,36 @@ import { Arrays } from "./src/main";
 const { isSorted } = Arrays;
 
 describe("Arrays/isSorted.js", () => {
-	it("should return true for sorted arrays", () => {
-		expect(isSorted([])).toEqual(true);
-		expect(isSorted([0, 0, 0, 0])).toEqual(true);
-		expect(isSorted([1, 2, 3])).toEqual(true);
-		expect(isSorted(["A", "B", "C"])).toEqual(true);
+	it.each([
+		[[]],
+		[[1]],
+		[[0, 0, 0, 0]],
+		[[1, 2, 3]],
+		[[1, 2, 2]],
+		[[-3, -1, 0, 5]],
+		[[2, 10]],
+		[["A", "B", "C"]],
+	])("returns true for %j", (arr) => {
+		expect(isSorted(arr)).toBe(true);
 	});
 
-	it("should return false for unsorted arrays", () => {
-		expect(isSorted([2, 1, 4])).toEqual(false);
-		expect(isSorted([3, 2, 1])).toEqual(false);
-		expect(isSorted(["B", "A", "D"])).toEqual(false);
+	it.each([
+		[[2, 1, 4]],
+		[[3, 2, 1]],
+		[[1, 2, 3, 0]],
+		[[10, 2]],
+		[["B", "A", "D"]],
+	])("returns false for %j", (arr) => {
+		expect(isSorted(arr)).toBe(false);
+	});
+
+	it("returns true when called without an array", () => {
+		expect(isSorted()).toBe(true);
+	});
+
+	it("does not change the array", () => {
+		const arr = [3, 1, 2];
+		isSorted(arr);
+		expect(arr).toEqual([3, 1, 2]);
 	});
 });

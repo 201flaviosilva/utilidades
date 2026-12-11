@@ -2,15 +2,22 @@ import { Maths } from "./src/main";
 const { negative } = Maths;
 
 describe("Maths/negative.js", () => {
-	it("should return the negative number", () => {
-		expect(negative(10)).toBe(-10);
+	it.each([
+		[10, -10],
+		[2.5, -2.5],
+		[-5, -5],
+		[Infinity, -Infinity],
+		[-Infinity, -Infinity],
+	])("negative(%s) returns %s", (number, expected) => {
+		expect(negative(number)).toBe(expected);
 	});
 
-	it("should return 0 if the number is 0", () => {
-		expect(negative(0)).toBe(0);
+	it("returns positive 0 for 0 and -0", () => {
+		expect(Object.is(negative(0), 0)).toBe(true);
+		expect(Object.is(negative(-0), 0)).toBe(true);
 	});
 
-	it("should return the same number if the number is already negative", () => {
-		expect(negative(-5)).toBe(-5);
+	it("returns NaN for NaN", () => {
+		expect(negative(NaN)).toBeNaN();
 	});
 });

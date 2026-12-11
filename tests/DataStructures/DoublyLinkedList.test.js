@@ -1,6 +1,20 @@
-import { expect, it } from "vitest";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
 import { DataStructures } from "./src/main";
 const { DoublyLinkedList, DLLNode: Node } = DataStructures;
+
+/**
+ * Walks the list from the tail following `prev` (bounded by size, so a broken list cannot loop forever).
+ * For a consistent list this is the reverse of `toArray()`.
+ */
+const backward = (list) => {
+	const arr = [];
+	let node = list.tail;
+	for (let i = 0; node !== null && i <= list.size; i++) {
+		arr.push(node.value);
+		node = node.prev;
+	}
+	return arr;
+};
 
 describe("DataStructures/DoublyLinkedList.js", () => {
 	describe("DoublyLinkedList", () => {
@@ -12,11 +26,7 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.head.value).toBe(100);
 				expect(dll.head.next).toBeNull();
 				expect(dll.head.prev).toBeNull();
-
-				expect(dll.tail).toBeInstanceOf(Node);
-				expect(dll.tail.value).toBe(100);
-				expect(dll.tail.next).toBeNull();
-				expect(dll.tail.prev).toBeNull();
+				expect(dll.tail).toBe(dll.head);
 
 				expect(dll.size).toBe(1);
 				expect(dll.toArray()).toEqual([100]);
@@ -31,17 +41,22 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 
 				expect(dll.size).toBe(3);
 				expect(dll.toArray()).toEqual([10, 20, 30]);
+				expect(backward(dll)).toEqual([30, 20, 10]);
 				expect(dll).toMatchSnapshot();
 			});
 
 			it("creates a new string DoublyLinkedList", () => {
 				const dll = new DoublyLinkedList(["A", "B", "C"]);
 
-				expect(dll.head.value).toBe("A");
-				expect(dll.tail.value).toBe("C");
-
 				expect(dll.size).toBe(3);
 				expect(dll.toArray()).toEqual(["A", "B", "C"]);
+			});
+
+			it.each([0, null, false, ""])("stores the falsy value %o as a single item", (value) => {
+				const dll = new DoublyLinkedList(value);
+
+				expect(dll.size).toBe(1);
+				expect(dll.get(0)).toBe(value);
 			});
 
 			it("creates a new empty DoublyLinkedList", () => {
@@ -63,53 +78,77 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 			});
 		});
 
-		describe("clear()", () => {
-			it("should clear the list", () => {
+		describe("print()", () => {
+			afterEach(() => vi.restoreAllMocks());
+
+			it("logs every value from head to tail and returns the list", () => {
+				const log = vi.spyOn(console, "log").mockImplementation(() => { });
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				dll.clear();
+
+				expect(dll.print()).toBe(dll);
+				expect(log.mock.calls).toEqual([[10], [20], [30]]);
+			});
+
+			it("logs nothing for an empty list", () => {
+				const log = vi.spyOn(console, "log").mockImplementation(() => { });
+
+				new DoublyLinkedList().print();
+				expect(log).not.toHaveBeenCalled();
+			});
+		});
+
+		describe("clear()", () => {
+			it("clears the list and returns it", () => {
+				const dll = new DoublyLinkedList([10, 20, 30]);
+
+				expect(dll.clear()).toBe(dll);
 				expect(dll.size).toBe(0);
 				expect(dll.head).toBeNull();
 				expect(dll.tail).toBeNull();
 				expect(dll.toArray()).toEqual([]);
 			});
 
-			it("should clear an empty list", () => {
+			it("clears an empty list", () => {
 				const dll = new DoublyLinkedList();
 				dll.clear();
 				expect(dll.size).toBe(0);
-				expect(dll.head).toBeNull();
-				expect(dll.tail).toBeNull();
 				expect(dll.toArray()).toEqual([]);
 			});
 		});
 
 		describe("get()", () => {
-			it("should returns the value of the node at the given index", () => {
+			it.each([
+				[0, 10],
+				[1, 20],
+				[2, 30], // middle: walked from the tail
+				[3, 40],
+				[4, 50],
+			])("returns the value at index %i (%i), from the head or the tail side", (index, expected) => {
 				const dll = new DoublyLinkedList([10, 20, 30, 40, 50]);
-				expect(dll.get(0)).toBe(10);
-				expect(dll.get(1)).toBe(20);
-				expect(dll.get(2)).toBe(30);
-				expect(dll.get(3)).toBe(40);
-				expect(dll.get(4)).toBe(50);
+				expect(dll.get(index)).toBe(expected);
 			});
 
-			it("should returns the node at the given index", () => {
+			it("returns the node at the given index when returnNode is true", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 				const node = dll.get(1, true);
 
+				expect(node).toBeInstanceOf(Node);
 				expect(node.value).toBe(20);
 				expect(node.prev.value).toBe(10);
 				expect(node.next.value).toBe(30);
-				expect(node).toBeInstanceOf(Node);
 			});
 
-			it("should return undefined if the index is out of bounds", () => {
+			it("returns the tail node from the tail side", () => {
+				const dll = new DoublyLinkedList([10, 20, 30, 40, 50]);
+				expect(dll.get(4, true)).toBe(dll.tail);
+			});
+
+			it.each([3, -1])("returns undefined when index %i is out of bounds", (index) => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				expect(dll.get(3)).toBeUndefined();
-				expect(dll.get(-1)).toBeUndefined();
+				expect(dll.get(index)).toBeUndefined();
 			});
 
-			it("should return undefined if the list is empty", () => {
+			it("returns undefined if the list is empty", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.get(0)).toBeUndefined();
 			});
@@ -123,16 +162,18 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.set(2, 300)).toBe(true);
 
 				expect(dll.toArray()).toEqual([100, 200, 300]);
+				expect(dll.size).toBe(3);
 				expect(dll).toMatchSnapshot();
 			});
 
-			it("should return false if the given index is out of bounds", () => {
+			it.each([3, -1])("returns false and changes nothing when index %i is out of bounds", (index) => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				expect(dll.set(3, 500)).toBe(false);
-				expect(dll.set(-1, 500)).toBe(false);
+
+				expect(dll.set(index, 500)).toBe(false);
+				expect(dll.toArray()).toEqual([10, 20, 30]);
 			});
 
-			it("should return false if the list is empty", () => {
+			it("returns false if the list is empty", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.set(0, 500)).toBe(false);
 			});
@@ -143,7 +184,7 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				const dll = new DoublyLinkedList([20, 30]);
 				expect(dll.size).toBe(2);
 
-				dll.unshift(10);
+				expect(dll.unshift(10)).toBe(dll);
 
 				expect(dll.head.value).toBe(10);
 				expect(dll.head.next.value).toBe(20);
@@ -152,6 +193,7 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 
 				expect(dll.size).toBe(3);
 				expect(dll.toArray()).toEqual([10, 20, 30]);
+				expect(backward(dll)).toEqual([30, 20, 10]);
 				expect(dll).toMatchSnapshot();
 			});
 
@@ -159,11 +201,12 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.size).toBe(0);
 
-				dll.unshift(10);
+				expect(dll.unshift(10)).toBe(dll);
 
 				expect(dll.head.value).toBe(10);
 				expect(dll.head.next).toBeNull();
 				expect(dll.head.prev).toBeNull();
+				expect(dll.tail).toBe(dll.head);
 
 				expect(dll.size).toBe(1);
 				expect(dll.toArray()).toEqual([10]);
@@ -172,50 +215,55 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 		});
 
 		describe("push()", () => {
-			it("should add a new value to the end of list", () => {
+			it("adds a new value to the end of the list and returns the list", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 
-				expect(dll.push(40)).toBeTruthy();
+				expect(dll.push(40)).toBe(dll);
 				expect(dll.tail.value).toBe(40);
+				expect(dll.tail.prev.value).toBe(30);
+				expect(dll.size).toBe(4);
 				expect(dll.toArray()).toEqual([10, 20, 30, 40]);
+				expect(backward(dll)).toEqual([40, 30, 20, 10]);
 			});
 
-			it("should add a new value to the end of an empty list", () => {
+			it("adds a new value to an empty list (head and tail are the same node)", () => {
 				const dll = new DoublyLinkedList();
 
-				expect(dll.push(40)).toBeTruthy();
+				expect(dll.push(40)).toBe(dll);
 				expect(dll.head.value).toBe(40);
-				expect(dll.tail.value).toBe(40);
+				expect(dll.tail).toBe(dll.head);
 				expect(dll.toArray()).toEqual([40]);
 			});
 		});
 
 		describe("insert()", () => {
-			it("should insert a new value at the given index", () => {
+			it("inserts a new value at the given index and returns the list", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				expect(dll.insert(1, 40)).toBeInstanceOf(DoublyLinkedList);
+				expect(dll.insert(1, 40)).toBe(dll);
 
 				expect(dll.size).toBe(4);
 				expect(dll.toArray()).toEqual([10, 40, 20, 30]);
+				expect(backward(dll)).toEqual([30, 20, 40, 10]);
 			});
 
-			it("should insert a new value at the start of the list", () => {
+			it("inserts a new value at the start of the list (index 0)", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				dll.insert(0, 40);
 
+				expect(dll.insert(0, 40)).toBe(dll);
 				expect(dll.size).toBe(4);
 				expect(dll.toArray()).toEqual([40, 10, 20, 30]);
 			});
 
-			it("should insert a new value at the end of the list", () => {
+			it("inserts a new value at the end of the list (index === size)", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				dll.insert(3, 40);
 
+				expect(dll.insert(3, 40)).toBe(dll);
 				expect(dll.size).toBe(4);
 				expect(dll.toArray()).toEqual([10, 20, 30, 40]);
+				expect(dll.tail.value).toBe(40);
 			});
 
-			it("should insert a new in a empty list", () => {
+			it("inserts a value in an empty list", () => {
 				const dll = new DoublyLinkedList();
 				dll.insert(0, 10);
 
@@ -223,11 +271,19 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.toArray()).toEqual([10]);
 			});
 
-			it("should return false if the given index is out of bounds", () => {
+			it.each([4, -1])("returns false and changes nothing when index %i is out of bounds", (index) => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
-				expect(dll.insert(4, 500)).toBe(false);
-				expect(dll.insert(-1, 500)).toBe(false);
+
+				expect(dll.insert(index, 500)).toBe(false);
 				expect(dll.size).toBe(3);
+				expect(dll.toArray()).toEqual([10, 20, 30]);
+			});
+
+			it("returns false for index 1 on an empty list", () => {
+				const dll = new DoublyLinkedList();
+
+				expect(dll.insert(1, 500)).toBe(false);
+				expect(dll.size).toBe(0);
 			});
 		});
 
@@ -246,19 +302,19 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll).toMatchSnapshot();
 			});
 
-			it("should clear the list if it's the last node", () => {
+			it("clears the list when removing the only node", () => {
 				const dll = new DoublyLinkedList(10);
 
 				expect(dll.shift()).toBe(10);
-				expect(dll.toArray()).toEqual([]);
+				expect(dll.size).toBe(0);
 				expect(dll.head).toBeNull();
 				expect(dll.tail).toBeNull();
 			});
 
-			it("should return undefined if the list is empty", () => {
+			it("returns undefined if the list is empty", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.shift()).toBeUndefined();
-				expect(dll.toArray()).toEqual([]);
+				expect(dll.size).toBe(0);
 			});
 
 			it("should remove all the values from the list", () => {
@@ -290,19 +346,19 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll).toMatchSnapshot();
 			});
 
-			it("should clear the list if it's the last node", () => {
+			it("clears the list when removing the only node", () => {
 				const dll = new DoublyLinkedList(10);
 
 				expect(dll.pop()).toBe(10);
-				expect(dll.toArray()).toEqual([]);
+				expect(dll.size).toBe(0);
 				expect(dll.head).toBeNull();
 				expect(dll.tail).toBeNull();
 			});
 
-			it("should return undefined if the list is empty", () => {
+			it("returns undefined if the list is empty", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.pop()).toBeUndefined();
-				expect(dll.toArray()).toEqual([]);
+				expect(dll.size).toBe(0);
 			});
 
 			it("should remove all the values from the list", () => {
@@ -327,10 +383,11 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.remove(2)).toBe(30);
 				expect(dll.size).toBe(4);
 				expect(dll.toArray()).toEqual([10, 20, 40, 50]);
+				expect(backward(dll)).toEqual([50, 40, 20, 10]);
 				expect(dll).toMatchSnapshot();
 			});
 
-			it("should remove the first node if the index is 0", () => {
+			it("removes the first node when the index is 0", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 
 				expect(dll.remove(0)).toBe(10);
@@ -338,16 +395,16 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.toArray()).toEqual([20, 30]);
 			});
 
-			it("should remove the last node if the index is the length of the list", () => {
+			it("removes the last node when the index is size - 1", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 
 				expect(dll.remove(2)).toBe(30);
 				expect(dll.size).toBe(2);
 				expect(dll.toArray()).toEqual([10, 20]);
+				expect(dll.tail.value).toBe(20);
 			});
 
-
-			it("should clear the list if it's the last node", () => {
+			it("clears the list when removing the only node", () => {
 				const dll = new DoublyLinkedList(10);
 
 				expect(dll.remove(0)).toBe(10);
@@ -356,28 +413,31 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				expect(dll.tail).toBeNull();
 			});
 
-			it("should return undefined if the index is out of bounds", () => {
+			// Unlike LinkedList.remove (which returns undefined), DoublyLinkedList.remove returns false when out of range — both as documented.
+			it.each([3, -1])("returns false and changes nothing when index %i is out of bounds", (index) => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 
-				expect(dll.remove(3)).toBe(false);
+				expect(dll.remove(index)).toBe(false);
 				expect(dll.size).toBe(3);
 				expect(dll.toArray()).toEqual([10, 20, 30]);
+			});
+
+			it("returns false on an empty list", () => {
+				expect(new DoublyLinkedList().remove(0)).toBe(false);
 			});
 		});
 
 		describe("reverse()", () => {
-			it("should reverse the list (5 elements)", () => {
+			it("reverses the list (5 elements) and returns it", () => {
 				const dll = new DoublyLinkedList([0, 10, 20, 30, 40]);
 
-				expect(dll.reverse()).toBeInstanceOf(DoublyLinkedList);
-
+				expect(dll.reverse()).toBe(dll);
 				expect(dll.head.value).toBe(40);
 				expect(dll.tail.value).toBe(0);
-
 				expect(dll.toArray()).toEqual([40, 30, 20, 10, 0]);
 			});
 
-			it("should reverse the list (2 elements)", () => {
+			it("reverses the list (2 elements)", () => {
 				const dll = new DoublyLinkedList([10, 20]);
 				dll.reverse();
 
@@ -386,25 +446,22 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 
 			test("does nothing on a list with only one element", () => {
 				const dll = new DoublyLinkedList(0);
-				dll.reverse();
 
+				expect(dll.reverse()).toBe(dll);
 				expect(dll.head.value).toBe(0);
 				expect(dll.tail.value).toBe(0);
-
 				expect(dll.toArray()).toEqual([0]);
 			});
 
 			test("does nothing if the list is empty", () => {
 				const dll = new DoublyLinkedList();
-				dll.reverse();
 
+				expect(dll.reverse()).toBe(dll);
 				expect(dll.head).toBeNull();
 				expect(dll.tail).toBeNull();
-
-				expect(dll.toArray()).toEqual([]);
 			});
 
-			it("should reverse twice the list", () => {
+			it("restores the original order when reversed twice", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 
 				dll.reverse();
@@ -413,42 +470,83 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 				dll.reverse();
 				expect(dll.toArray()).toEqual([10, 20, 30]);
 			});
+
+			it.fails("known bug: reverse does not update prev, so the list walked backwards is wrong", () => {
+				const dll = new DoublyLinkedList([10, 20, 30]);
+
+				dll.reverse();
+				expect(backward(dll)).toEqual([10, 20, 30]);
+			});
+
+			it.fails("known bug: pop() after reverse() throws instead of removing the new tail", () => {
+				const dll = new DoublyLinkedList([10, 20, 30]);
+
+				dll.reverse();
+				expect(dll.pop()).toBe(10);
+				expect(dll.toArray()).toEqual([30, 20]);
+			});
+
+			it.fails("known bug: get() from the tail side after reverse() fails", () => {
+				const dll = new DoublyLinkedList([10, 20, 30, 40]);
+
+				dll.reverse();
+				expect(dll.get(2)).toBe(20);
+			});
 		});
 
 		describe("sort()", () => {
-			it("should sort the list", () => {
+			it("sorts the list in place and returns it", () => {
 				const dll = new DoublyLinkedList([50, 20, 40, 10, 30]);
 
-				expect(dll.sort()).toBeInstanceOf(DoublyLinkedList);
+				expect(dll.sort()).toBe(dll);
 				expect(dll.toArray()).toEqual([10, 20, 30, 40, 50]);
+				expect(backward(dll)).toEqual([50, 40, 30, 20, 10]);
+				expect(dll.size).toBe(5);
 			});
 
-			it("should sort an already sorted list", () => {
+			it("sorts numerically, not alphabetically", () => {
+				const dll = new DoublyLinkedList([100, 9, 25, 1000, -3]);
+
+				dll.sort();
+				expect(dll.toArray()).toEqual([-3, 9, 25, 100, 1000]);
+			});
+
+			it("keeps an already sorted list", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 				dll.sort();
 				expect(dll.toArray()).toEqual([10, 20, 30]);
 			});
 
-			it("should sort a list with only one element", () => {
+			it("sorts a list with only one element", () => {
 				const dll = new DoublyLinkedList(10);
 				dll.sort();
 				expect(dll.toArray()).toEqual([10]);
 			});
 
-			it("should sort an empty list", () => {
+			it("sorts an empty list", () => {
 				const dll = new DoublyLinkedList();
 				dll.sort();
 				expect(dll.toArray()).toEqual([]);
+				expect(dll.size).toBe(0);
 			});
 		});
 
 		describe("toArray()", () => {
-			it("should convert the list to an array", () => {
+			it("converts the list to an array", () => {
 				const dll = new DoublyLinkedList([10, 20, 30]);
 				expect(dll.toArray()).toEqual([10, 20, 30]);
 			});
 
-			it("should return an empty array if the list is empty", () => {
+			it("returns a new array: changing it does not change the list", () => {
+				const dll = new DoublyLinkedList([10, 20, 30]);
+				const arr = dll.toArray();
+
+				arr.push(40);
+				expect(dll.toArray()).toEqual([10, 20, 30]);
+				expect(dll.size).toBe(3);
+			});
+
+			it("returns an empty array if the list is empty", () => {
 				const dll = new DoublyLinkedList();
 				expect(dll.toArray()).toEqual([]);
 			});
@@ -463,6 +561,10 @@ describe("DataStructures/DoublyLinkedList.js", () => {
 			expect(node.next).toBeNull();
 			expect(node.prev).toBeNull();
 			expect(node).toMatchSnapshot();
+		});
+
+		it("creates a Node without a value", () => {
+			expect(new Node().value).toBeUndefined();
 		});
 	});
 });

@@ -2,39 +2,15 @@ import { Maths } from "./src/main";
 const { isNarcissisticNumber } = Maths;
 
 describe("Maths/isNarcissisticNumber.js", () => {
-	it("should return true for 153", () => {
-		expect(isNarcissisticNumber(153)).toBe(true);
+	it.each([0, 1, 5, 9, 153, 370, 371, 407, 1634, 8208, 9474, 54748])("returns true for %s", (n) => {
+		expect(isNarcissisticNumber(n)).toBe(true);
 	});
 
-	it("should return true for 1", () => {
-		expect(isNarcissisticNumber(1)).toBe(true);
+	it.each([10, 100, 324, 435, 3248, 4328, 9475])("returns false for %s", (n) => {
+		expect(isNarcissisticNumber(n)).toBe(false);
 	});
 
-	it("should return false for 435", () => {
-		expect(isNarcissisticNumber(435)).toBe(false);
-	});
-
-	it("should return true for 370", () => {
-		expect(isNarcissisticNumber(370)).toBe(true);
-	});
-
-	it("should return false for 324", () => {
-		expect(isNarcissisticNumber(324)).toBe(false);
-	});
-
-	it("should return true for 371", () => {
-		expect(isNarcissisticNumber(371)).toBe(true);
-	});
-
-	it("should return false for 4328", () => {
-		expect(isNarcissisticNumber(4328)).toBe(false);
-	});
-
-	it("should return true for 407", () => {
-		expect(isNarcissisticNumber(407)).toBe(true);
-	});
-
-	it("should return false for 3248", () => {
-		expect(isNarcissisticNumber(3248)).toBe(false);
+	it.each([-153, -1, 1.5])("returns false for a negative or non-integer number: %s", (n) => {
+		expect(isNarcissisticNumber(n)).toBe(false);
 	});
 });

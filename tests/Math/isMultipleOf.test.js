@@ -2,39 +2,28 @@ import { Maths } from "./src/main";
 const { isMultipleOf } = Maths;
 
 describe("Maths/isMultipleOf.js", () => {
-	it("should return false for 1 and 2", () => {
-		expect(isMultipleOf(1, 2)).toBe(false);
+	it.each([
+		[1, 2, false],
+		[1, 1, true],
+		[10, 2, true],
+		[0, 2, true],
+		[7, 21, false],
+		[100, 21, false],
+		[15, 5, true],
+		[14, 5, false],
+		[16, 5, false],
+		[-10, 5, true],
+		[10, -5, true],
+		[-7, 2, false],
+		[1.5, 0.5, true],
+	])("isMultipleOf(%s, %s) returns %s", (dividend, divisor, expected) => {
+		expect(isMultipleOf(dividend, divisor)).toBe(expected);
 	});
 
-	it("should return true for 1 and 1", () => {
-		expect(isMultipleOf(1, 1)).toBe(true);
-	});
-
-	it("should return true for 10 and 2", () => {
-		expect(isMultipleOf(10, 2)).toBe(true);
-	});
-
-	it("should return true for 0 and 2", () => {
-		expect(isMultipleOf(0, 2)).toBe(true);
-	});
-
-	it("should return false for 0 and 0", () => {
-		expect(isMultipleOf(0, 0)).toBe(false);
-	});
-
-	it("should return false for 7 and 21", () => {
-		expect(isMultipleOf(7, 21)).toBe(false);
-	});
-
-	it("should return false for 100 and 21", () => {
-		expect(isMultipleOf(100, 21)).toBe(false);
-	});
-
-	it("should return true for 15 and 5", () => {
-		expect(isMultipleOf(15, 5)).toBe(true);
-	});
-
-	it("should return false for 14 and 5", () => {
-		expect(isMultipleOf(14, 5)).toBe(false);
+	it.each([
+		[0, 0],
+		[5, 0],
+	])("returns false when the divisor is 0: isMultipleOf(%s, %s)", (dividend, divisor) => {
+		expect(isMultipleOf(dividend, divisor)).toBe(false);
 	});
 });

@@ -2,47 +2,64 @@ import { and, or, xor } from "./src/main";
 
 describe("logicalOperators.js", () => {
 	describe("and", () => {
-		it("should return true for all true values", () => {
-			expect(and(true)).toBe(true);
-			expect(and(true, true, true, true, true, true)).toBe(true);
-			expect(and({}, [], true, 1, "B")).toBe(true);
+		it.each([
+			[[true], true],
+			[[true, true, true, true], true],
+			[[{}, [], true, 1, "B"], true],
+			[[false], false],
+			[[true, true, false, true], false],
+			[[1, false, "Beep"], false],
+			[[0, 1, 2], false],
+			[[1, 2, ""], false],
+			[[1, null], false],
+			[[1, undefined], false],
+		])("and(...%j) returns %s", (args, expected) => {
+			expect(and(...args)).toBe(expected);
 		});
 
-		it("should return false if any of the values are falsy", () => {
-			expect(and(false)).toBe(false);
-			expect(and(true, true, false, true, true, true)).toBe(false);
-			expect(and({}, [], false, 1, " ")).toBe(false);
-			expect(and({}, "")).toBe(false);
-			expect(and(1, false, "Beep")).toBe(false);
-			expect(and(0, 1, 2)).toBe(false);
+		it("returns true when called with no values", () => {
+			expect(and()).toBe(true);
 		});
 	});
 
 	describe("or", () => {
-		it("should return true if any of the value its true", () => {
-			expect(or(true)).toBe(true);
-			expect(or(true, true)).toBe(true);
-			expect(or(false, true, false)).toBe(true);
-			expect(or(false, 0, "", {})).toBe(true);
+		it.each([
+			[[true], true],
+			[[false, true, false], true],
+			[[false, 0, "", {}], true],
+			[[0, "a"], true],
+			[[false], false],
+			[[false, null, 0, "", undefined, NaN], false],
+		])("or(...%j) returns %s", (args, expected) => {
+			expect(or(...args)).toBe(expected);
 		});
 
-		it("should return false if all of the values are false", () => {
-			expect(or(false)).toBe(false);
-			expect(or(false, null, 0, "")).toBe(false);
+		it("returns a boolean, not the truthy value", () => {
+			expect(or(0, "a")).toBe(true);
+		});
+
+		it("returns false when called with no values", () => {
+			expect(or()).toBe(false);
 		});
 	});
 
 	describe("xor", () => {
-		it("should return true if any of the value its true", () => {
-			expect(xor(true, false)).toBe(true);
-			expect(xor(false, true)).toBe(true);
-			expect(xor(0, {})).toBe(true);
+		it.each([
+			[false, false, false],
+			[true, false, true],
+			[false, true, true],
+			[true, true, false],
+			[0, {}, true],
+			["", "a", true],
+			[0, null, false],
+			[{}, [], false],
+			["a", 1, false],
+		])("xor(%j, %j) returns %s", (value1, value2, expected) => {
+			expect(xor(value1, value2)).toBe(expected);
 		});
 
-		it("should return false if both are falsy ou truthy", () => {
-			expect(xor(false, false)).toBe(false);
-			expect(xor(false, false)).toBe(false);
-			expect(xor(0, null)).toBe(false);
+		it("returns false when called with no values", () => {
+			expect(xor()).toBe(false);
 		});
 	});
 });

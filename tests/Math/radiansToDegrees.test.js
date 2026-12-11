@@ -1,15 +1,20 @@
 import { Maths } from "./src/main";
-const { radiansToDegrees } = Maths;
+const { degreesToRadians, radiansToDegrees } = Maths;
 
 describe("Maths/radiansToDegrees.js", () => {
-	it("converts the given radian value to degrees", () => {
-		expect(radiansToDegrees(1.58)).toBeCloseTo(90.52733163067008);
-		expect(radiansToDegrees(2.5)).toBeCloseTo(143.2394487827058);
+	it.each([
+		[0, 0],
+		[Math.PI / 4, 45],
+		[Math.PI / 2, 90],
+		[Math.PI, 180],
+		[-Math.PI / 2, -90],
+		[1.58, 90.52733163067008],
+		[2.5, 143.2394487827058],
+	])("radiansToDegrees(%s) returns %s", (radians, expected) => {
+		expect(radiansToDegrees(radians)).toBeCloseTo(expected, 10);
 	});
 
-	it("returns the correct result for other radian values", () => {
-		expect(radiansToDegrees(0)).toBe(0);
-		expect(radiansToDegrees(Math.PI / 4)).toBeCloseTo(45);
-		expect(radiansToDegrees(Math.PI / 2)).toBeCloseTo(90);
+	it("is the inverse of degreesToRadians", () => {
+		expect(degreesToRadians(radiansToDegrees(1.234))).toBeCloseTo(1.234, 10);
 	});
 });
