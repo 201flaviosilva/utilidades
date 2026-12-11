@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a new function or a change to an existing one.
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: The function name, namespace, parameters and return value, with an example of how you would use it.
+      render: js
+      placeholder: |
+        import { Arrays } from "utilidades";
+
+        Arrays.groupBy([1, 2, 3, 4], (n) => (n % 2 ? "odd" : "even"));
+        // { odd: [1, 3], even: [2, 4] }
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: |
+        What else did you consider? Does a native JavaScript feature already cover it?
+        (The project removes helpers that native JavaScript replaced, such as `structuredClone` for `clone`.)
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to implement it?
+      options:
+        - "Yes, I can open a pull request"
+        - "Maybe, with some guidance"
+        - "No"
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: API documentation
+    url: https://201flaviosilva.github.io/utilidades/
+    about: Every function, its parameters and examples.
+  - name: Wiki (guides)
+    url: https://github.com/201flaviosilva/utilidades/wiki
+    about: Getting started, Node.js usage, custom builds and development notes.
+  - name: Report a security vulnerability
+    url: https://github.com/201flaviosilva/utilidades/security/advisories/new
+    about: Please report security problems privately, never in a public issue.
