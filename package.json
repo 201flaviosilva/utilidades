@@ -1,7 +1,7 @@
 {
   "name": "utilidades",
-  "version": "1.4.1",
-  "description": "Just simple utils for javascript :)",
+  "version": "2.0.0",
+  "description": "A small, dependency-free JavaScript utility library with maths, array, string, 2D physics (Vector2) and data structure helpers.",
   "homepage": "https://201flaviosilva.github.io/utilidades/",
   "author": "201flaviosilva",
   "license": "MIT",
@@ -10,21 +10,27 @@
   "module": "./dist/utilidades.js",
   "types": "./types/main.d.ts",
   "scripts": {
-    "clear": "rm -rf types && rm -rf docs && rm -rf build && rm -rf dist",
-    "dev": "vite",
-    "test": "vitest --watch=false",
+    "clear": "node -e \"for (const d of ['dist', 'types', 'docs']) require('fs').rmSync(d, { recursive: true, force: true })\"",
+    "test": "vitest run",
     "test:dev": "vitest",
     "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "jsdoc": "jsdoc -c jsdoc.conf.json",
-    "types": "tsc src/main.js --declaration --allowJs --emitDeclarationOnly --outDir types",
+    "docs:serve": "vite preview --outDir docs --base /utilidades/ --host 127.0.0.1 --port 4173",
+    "types": "tsc src/main.js --declaration --allowJs --emitDeclarationOnly --rootDir src --outDir types",
     "compile": "vite build",
     "build": "npm run clear && npm run compile && npm run jsdoc && npm run types",
     "audit:deps": "npm audit --audit-level=moderate && npm audit signatures",
-    "release": "npm run audit:deps && npm test && npm run build && npm publish"
+    "check": "npm run audit:deps && npm run lint && npm test && npm run build",
+    "release": "npm run check && npm publish"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@vitest/coverage-v8": "5.1.2",
     "clean-jsdoc-theme": "5.3.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
     "jsdoc": "4.0.5",
     "typescript": "6.0.3",
     "vite": "8.4.1",
@@ -35,8 +41,7 @@
     "CHANGELOG.md",
     "package.json",
     "dist",
-    "types",
-    "index.d.ts"
+    "types"
   ],
   "exports": {
     "types": "./types/main.d.ts",
@@ -48,7 +53,18 @@
     "npm": ">=11.0.0"
   },
   "keywords": [
-    "utils"
+    "utils",
+    "utilities",
+    "javascript",
+    "math",
+    "arrays",
+    "data-structures",
+    "linked-list",
+    "vector2",
+    "physics",
+    "random",
+    "esm",
+    "typescript"
   ],
   "repository": {
     "type": "git",
