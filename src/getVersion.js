@@ -2,12 +2,11 @@
 import pck from "../package.json";
 
 /**
- * @description 
- * Returns the current version of the library
- * 
+ * Returns the version of the library, as written in its `package.json`.
+ *
  * @example
- * getVersion(); // "1.4.0"
- * 
- * @returns {String}
+ * getVersion(); // "2.0.0"
+ *
+ * @returns {string} The library version.
  */
 export function getVersion() { return pck.version; }

@@ -7,12 +7,9 @@ import * as Strings from "./Strings/index.js";
 import { EventSystem, EventSystemInstance } from "./EventSystem.js";
 import { Fibonacci, fibonacciCustomSequence, fibonacciSequence, fibonacciUntil, recursiveFibonacci } from "./Fibonacci.js";
 import { allCharactersSame } from "./allCharactersSame.js";
-import { binary2Decimal } from "./binary2Decimal.js";
 import { choiceTrend } from "./choiceTrend.js";
-import { clone } from "./clone.js";
 import { compare2Objects } from "./compare2Objects.js";
 import { MEGABYTE_IN_KILOBYTES } from "./constants.js";
-import { decimal2Binary } from "./decimal2Binary.js";
 import { getDate } from "./getDate.js"; // getTime, getMilliseconds, getSeconds, getMinutes, getHours, getDay, getWeekDay, getWeek, getMonth, getYear, getDateFormatted 
 import { getVersion } from "./getVersion.js";
 import { isObjectEmpty } from "./isObjectEmpty.js";
@@ -41,11 +38,8 @@ export {
 
 	// Functions
 	allCharactersSame,
-	binary2Decimal,
 	compare2Objects,
-	decimal2Binary,
 	choiceTrend,
-	clone,
 	getDate,
 	getVersion,
 	isObjectEmpty,

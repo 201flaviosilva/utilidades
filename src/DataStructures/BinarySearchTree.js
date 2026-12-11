@@ -3,21 +3,31 @@ import { isValidNumber } from "../Maths/isValidNumber.js";
 /**
  * @class
  * @name BSTNode
- * @classdesc Create a node for BinarySearchTree
+ * @classdesc A node of a {@link BinarySearchTree}. Exported as `BSTNode`.
  * 
- * @param {number} value - The value to be stored in the node
+ * @example
+ * const node = new BSTNode(10);
+ * node.value; // 10
+ * node.left; // null
+ * node.right; // null
  * 
- * @property {number} value - The value stored in the node
- * @property {BSTNode|null} left - The left node in the tree
- * @property {BSTNode|null} right - The right node in the tree
+ * @param {number} value - The value to store in the node. Must be a valid number.
+ * @throws {Error} When `value` is `undefined` or is not a valid number.
+ * 
+ * @property {number} value - The value stored in the node.
+ * @property {BSTNode|null} left - The left child (smaller values), or `null`.
+ * @property {BSTNode|null} right - The right child (bigger values), or `null`.
  */
 export class Node {
-	constructor(value) {
+	constructor(/** @type {number} */ value) {
 		if (value === undefined) throw new Error("Node value cannot be undefined.");
 		else if (!isValidNumber(value)) throw new Error("Node value must be a number.");
 
+		/** @type {number} */
 		this.value = value;
+		/** @type {Node|null} */
 		this.left = null;
+		/** @type {Node|null} */
 		this.right = null;
 		// this.count = 1; // TODO: Used for repeated values
 	}
@@ -27,27 +37,31 @@ export class Node {
  * @class
  * @name BinarySearchTree
  * @classdesc 
- * Starts a Binary Search Tree algorithm
+ * A binary search tree of numbers: the left subtree of every node holds smaller values and the right subtree bigger values.
+ * 
+ * Duplicate values are not inserted (see {@link BinarySearchTree#add}).
  * 
  * Online example {@link https://8jn8z1.csb.app/}
  * 
- * @see{@link https://en.wikipedia.org/wiki/Binary_search_tree}
- * 
+ * @see {@link https://en.wikipedia.org/wiki/Binary_search_tree}
  * 
  * @example 
- * const bst = new BinarySearchTree();
- * bst.add(1);
- * bst.add(0);
- * bst.delete(0);
+ * const bst = new BinarySearchTree([10, 5, 15]);
+ * bst.root.value; // 10
+ * bst.count; // 3
+ * bst.add(1).delete(5); // methods that return the tree can be chained
  * 
- * @param {number[]|number} [value] - The value to start the tree
+ * @param {number[]|number} [value] - A number, or an array of numbers added in order, to start the tree with.
+ * @throws {Error} When a given value is not a valid number.
  * 
- * @property {BSTNode|null} root - The root node of the tree
- * @property {number} count - The number of nodes in the tree
+ * @property {BSTNode|null} root - The root node of the tree, or `null` when the tree is empty.
+ * @property {number} count - The number of values added to the tree (see {@link BinarySearchTree#add} about duplicates).
  */
 export class BinarySearchTree {
-	constructor(value) {
+	constructor(/** @type {number[]|number=} */ value) {
+		/** @type {Node|null} */
 		this.root = null;
+		/** @type {number} */
 		this.count = 0;
 
 		if (Array.isArray(value)) value.forEach((v) => this.add(v));
@@ -55,14 +69,19 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * Add a new value to the Tree
+	 * Adds a value to the tree, keeping the binary search tree order.
+	 * 
+	 * A value that is already in the tree is not inserted again, but `count` is still incremented.
 	 * 
 	 * @example 
 	 * const bst = new BinarySearchTree();
-	 * bst.add(1);
-	 * bst.add(100);
+	 * bst.add(10).add(5).add(15);
+	 * bst.root.left.value; // 5
+	 * bst.root.right.value; // 15
 	 * 
-	 * @param {number} value - a number to add
+	 * @param {number} value - The number to add.
+	 * @returns {BinarySearchTree} The current tree, to allow chaining.
+	 * @throws {Error} When `value` is not a valid number.
 	 */
 	add(value) {
 		if (!isValidNumber(value)) throw new Error("Node value must be a number.");
@@ -78,13 +97,18 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * Finds the smallest value in the tree.
-	 *
-	 * - If a value is passed it will look for the smallest value from that branch;
-	 * - If no value is passed, it will start from the root;
+	 * Returns the smallest value in the tree, or in the subtree that starts at the node holding `value`.
 	 * 
-	 * @param {number|undefined} [value] - the value to start searching
-	 * @returns {number|undefined|null} smaller value
+	 * @example
+	 * const bst = new BinarySearchTree([10, 5, 15, 3, 12]);
+	 * bst.smaller(); // 3
+	 * bst.smaller(15); // 12
+	 * bst.smaller(99); // null (99 is not in the tree)
+	 * new BinarySearchTree().smaller(); // undefined (empty tree)
+	 * 
+	 * @param {number} [value] - The value whose subtree is searched. Defaults to the root value (whole tree).
+	 * @returns {number|null|undefined} The smallest value; `null` when `value` is not in the tree; `undefined` when the tree is empty.
+	 * @throws {Error} When `value` is given and is not a valid number.
 	 */
 	smaller(value) {
 		if (!this.root) return;
@@ -99,13 +123,18 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * Finds the largest value in the tree.
-	 *
-	 * - If a value is passed it will look for the largest value from that branch;
-	 * - If no value is passed, it will start from the root;
+	 * Returns the largest value in the tree, or in the subtree that starts at the node holding `value`.
 	 * 
-	 * @param {number} value - the value to start searching
-	 * @returns {number|undefined|null} largest value
+	 * @example
+	 * const bst = new BinarySearchTree([10, 5, 15, 3, 12]);
+	 * bst.larger(); // 15
+	 * bst.larger(5); // 5 (5 has no right child)
+	 * bst.larger(99); // null (99 is not in the tree)
+	 * new BinarySearchTree().larger(); // undefined (empty tree)
+	 * 
+	 * @param {number} [value] - The value whose subtree is searched. Defaults to the root value (whole tree).
+	 * @returns {number|null|undefined} The largest value; `null` when `value` is not in the tree; `undefined` when the tree is empty.
+	 * @throws {Error} When `value` is given and is not a valid number.
 	 */
 	larger(value) {
 		if (!this.root) return;
@@ -120,12 +149,31 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * - Returns `false` if the number does not exist or if there is an error
-	 * - If the number exists, return its node/true
+	 * @overload
+	 * @param {number} value
+	 * @param {true} [returnNode]
+	 * @returns {Node|null|undefined}
+	 */
+	/**
+	 * @overload
+	 * @param {number} value
+	 * @param {false} returnNode
+	 * @returns {true|null|undefined}
+	 */
+	/**
+	 * Searches the tree for a value.
 	 * 
-	 * @param {number} value - the value to find
-	 * @param {boolean} [returnNode=true] - if the node should be returned
-	 * @returns {BSTNode|null} if the value is in the Tree
+	 * @example
+	 * const bst = new BinarySearchTree([10, 5, 15]);
+	 * bst.search(5); // the BSTNode holding 5
+	 * bst.search(5, false); // true
+	 * bst.search(99); // null
+	 * new BinarySearchTree().search(5); // undefined (empty tree)
+	 * 
+	 * @param {number} value - The value to find.
+	 * @param {boolean} [returnNode=true] - When `true` returns the node holding the value, otherwise returns `true`.
+	 * @returns {Node|true|null|undefined} The node (or `true`) when found; `null` when not found; `undefined` when the tree is empty.
+	 * @throws {Error} When the tree is not empty and `value` is not a valid number.
 	 */
 	search(value, returnNode = true) {
 		if (!this.root) return;
@@ -142,11 +190,18 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * Delete the node with the given value
+	 * Deletes the node holding `value` from the tree. When the value is not in the tree nothing changes.
 	 * 
-	 * @param {number} value - the value to delete
-	 * @param {boolean} [returnNode=false] - if the node should be returned
-	 * @returns {BSTNode|BinarySearchTree} if the value is in the Tree
+	 * @example
+	 * const bst = new BinarySearchTree([10, 5, 15]);
+	 * bst.delete(5); // the tree, now holding 10 and 15
+	 * bst.count; // 2
+	 * bst.delete(99, true); // null (99 is not in the tree)
+	 * 
+	 * @param {number} value - The value to delete.
+	 * @param {boolean} [returnNode=false] - When `true` returns the deleted node instead of the tree.
+	 * @returns {Node|BinarySearchTree|null|undefined} The current tree; with `returnNode`, the deleted node, or `null` (not found) / `undefined` (empty tree).
+	 * @throws {Error} When the tree is not empty and `value` is not a valid number.
 	 */
 	delete(value, returnNode = false) {
 		const node = this.search(value);
@@ -179,22 +234,28 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * Returns a string representation of the tree
+	 * Returns the tree as pretty-printed JSON (2-space indentation).
 	 * 
-	 * @returns {string} the string representation
+	 * @example
+	 * new BinarySearchTree(1).toString();
+	 * // {
+	 * //   "root": { "value": 1, "left": null, "right": null },
+	 * //   "count": 1
+	 * // }  (each property on its own line)
+	 * 
+	 * @returns {string} The JSON representation of the tree.
 	 */
 	toString() {
 		return JSON.stringify(this, null, 2);
 	}
 
 	/**
-	 * Inserts a new node into the tree
+	 * Inserts a node under the given node, recursively, keeping the binary search tree order.
+	 * A node whose value already exists is not inserted. Used by {@link BinarySearchTree#add}.
 	 * 
-	 * Note 1: This is a recursive function
-	 * Note 2: This function is used in the add method
-	 * 
-	 * @param {BSTNode} node - the node to insert
-	 * @param {BSTNode} newNode - the new node
+	 * @param {Node} node - The node to start from.
+	 * @param {Node} newNode - The node to insert.
+	 * @returns {BinarySearchTree} The current tree.
 	 * 
 	 * @private
 	 */
@@ -212,10 +273,10 @@ export class BinarySearchTree {
 	}
 
 	/**
-	 * This function finds the parent of the given node
+	 * Finds the parent of the given node (matched by value). The node must be in the tree.
 	 * 
-	 * @param {BSTNode} node - the node to find the parent
-	 * @returns {BSTNode|null} the parent of the given node
+	 * @param {Node} node - The node whose parent is wanted.
+	 * @returns {Node|null} The parent node, or `null` when the node is the root.
 	 * 
 	 * @private
 	 */
@@ -239,10 +300,13 @@ export class BinarySearchTree {
 }
 
 /**
+ * A shared, ready-to-use {@link BinarySearchTree} instance (empty when the module is loaded).
  * 
  * @example 
  * BinarySearchTreeInstance.add(1);
  * BinarySearchTreeInstance.add(0);
  * BinarySearchTreeInstance.delete(0);
+ * 
+ * @type {BinarySearchTree}
  */
 export const BinarySearchTreeInstance = new BinarySearchTree();

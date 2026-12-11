@@ -1,13 +1,13 @@
 /**
- * Converts a given radian value to degrees
- * 
+ * Converts an angle from radians to degrees.
+ *
  * @example
- * radiansToDegrees(1.58) // returns: 90.52733163067008
- * radiansToDegrees(2.5) // returns: 143.2394487827058
- * 
- * @param {number} r - The radian value to be converted to degrees
- * @returns {number} The converted radian value in degrees
- * 
+ * radiansToDegrees(1.58); // 90.52733163067008
+ * radiansToDegrees(2.5); // 143.2394487827058
+ *
+ * @param {number} r - The angle in radians.
+ * @returns {number} The same angle in degrees.
+ *
  * @function radiansToDegrees
  * @memberof Maths
  */

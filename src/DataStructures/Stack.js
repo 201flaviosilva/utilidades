@@ -1,17 +1,23 @@
 /**
  * @name StackNode
  * @class
- * @classdesc
- * Represents a node to be used in a Stack class
+ * @classdesc A node of a {@link Stack}. Exported as `StackNode`.
  * 
- * @param {*} [value] - The value to be stored in the node
+ * @example
+ * const node = new StackNode("A");
+ * node.value; // "A"
+ * node.next; // null
  * 
- * @property {StackNode} next - The next node in the stack
- * @property {*} value - The value stored in the node
+ * @param {*} [value] - The value to store in the node.
+ * 
+ * @property {*} value - The value stored in the node.
+ * @property {StackNode|null} next - The node below this one in the stack, or `null`.
  */
 export class Node {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {*} */
 		this.value = value;
+		/** @type {Node|null} */
 		this.next = null;
 	}
 }
@@ -20,23 +26,25 @@ export class Node {
  * @class
  * @name Stack
  * @classdesc
- * Represents a Stack data structure
+ * A stack (last in, first out): values are added to and removed from the top.
  * 
  * @see https://en.wikipedia.org/wiki/Stack_(abstract_data_type)
  * 
  * @example
- * new Stack();
- * new Stack("Beep");
- * new Stack([10,20,30]);
+ * new Stack(); // []
+ * new Stack("Beep"); // ["Beep"]
+ * new Stack([10, 20, 30]).toArray(); // [30, 20, 10] (30 is on top)
  * 
- * @param {Array|*} value - The value to initialize the stack with (optional).
+ * @param {Array<*>|*} [value] - A value, or an array whose items are pushed in order (the last item ends on top), to start the stack with.
  * 
- * @property {StackNode} top - The first node in the stack
- * @property {Number} size - The number of nodes in the stack
+ * @property {StackNode|null} top - The node at the top of the stack (last pushed), or `null` when empty.
+ * @property {number} size - The number of values in the stack.
  */
 export class Stack {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {Node|null} */
 		this.top = null;
+		/** @type {number} */
 		this.size = 0;
 
 		if (Array.isArray(value)) value.forEach((v) => this.push(v));
@@ -44,14 +52,15 @@ export class Stack {
 	}
 
 	/**
-	 * Adds a new value to the top of the stack
+	 * Adds a value to the top of the stack.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20]);
-	 * s.push(30); // [10,20,30]
+	 * const s = new Stack([10, 20]);
+	 * s.push(30);
+	 * s.toArray(); // [30, 20, 10]
 	 * 
-	 * @param {Number} value - The value to add.
-	 * @returns {Stack} The current Stack instance.
+	 * @param {*} value - The value to add.
+	 * @returns {Stack} The current stack, to allow chaining.
 	 */
 	push(value) {
 		const newNode = new Node(value);
@@ -68,14 +77,16 @@ export class Stack {
 	}
 
 	/**
-	 * Removes the top value from the stack
+	 * Removes the value at the top of the stack and returns it.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20,30]);
-	 * s.pop(); // [10,20]
+	 * const s = new Stack([10, 20, 30]);
+	 * s.pop(); // 30, the stack is now [20, 10]
+	 * s.pop(true); // the StackNode holding 20
+	 * new Stack().pop(); // undefined
 	 * 
-	 * @param {Boolean} returnNode - Whether to return the node or just the value.
-	 * @returns {Stack|*} The current Stack instance.
+	 * @param {boolean} [returnNode=false] - When `true` returns the removed node instead of its value.
+	 * @returns {*|Node|undefined} The removed value (or node), or `undefined` when the stack is empty.
 	 */
 	pop(returnNode = false) {
 		if (this.size === 0) return undefined;
@@ -89,13 +100,14 @@ export class Stack {
 	}
 
 	/**
-	 * Removes all values from the stack
+	 * Removes every value from the stack.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20,30]);
-	 * s.clear(); // []
+	 * const s = new Stack([10, 20, 30]);
+	 * s.clear();
+	 * s.toArray(); // []
 	 * 
-	 * @returns {Stack} The current Stack instance.
+	 * @returns {Stack} The current stack, to allow chaining.
 	 */
 	clear() {
 		this.top = null;
@@ -105,14 +117,16 @@ export class Stack {
 	}
 
 	/**
-	 * Returns the first value in the stack
+	 * Returns the value at the top of the stack without removing it.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20,30]);
-	 * s.peek(); // 10
+	 * const s = new Stack([10, 20, 30]);
+	 * s.peek(); // 30
+	 * s.peek(true); // the StackNode holding 30
+	 * new Stack().peek(); // undefined
 	 * 
-	 * @param {Boolean} returnNode - Whether to return the node or just the value.
-	 * @returns {*|StackNode} The value in the first node.
+	 * @param {boolean} [returnNode=false] - When `true` returns the node instead of its value.
+	 * @returns {*|Node|undefined} The top value (or node), or `undefined` when the stack is empty.
 	 */
 	peek(returnNode = false) {
 		if (this.size === 0) return undefined;
@@ -120,13 +134,13 @@ export class Stack {
 	}
 
 	/**
-	 * Prints the values in the stack
+	 * Logs every value of the stack to the console, one per line, from top to bottom.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20,30]);
-	 * s.print(); // 10,20,30
+	 * const s = new Stack([10, 20, 30]);
+	 * s.print(); // logs 30, 20 and 10
 	 * 
-	 * @returns {Stack} The current Stack instance.
+	 * @returns {Stack} The current stack, to allow chaining.
 	 */
 	print() {
 		let node = this.top;
@@ -140,26 +154,26 @@ export class Stack {
 	}
 
 	/**
-	 * Checks if the stack is empty
+	 * Checks whether the stack has no values.
 	 * 
 	 * @example
-	 * const s = new Stack();
-	 * s.isEmpty(); // true
+	 * new Stack().isEmpty(); // true
+	 * new Stack([10]).isEmpty(); // false
 	 * 
-	 * @returns {Boolean} Whether or not the stack is empty.
+	 * @returns {boolean} `true` when the stack is empty.
 	 */
 	isEmpty() {
 		return this.size === 0;
 	}
 
 	/**
-	 * Returns the number of nodes in the stack
+	 * Returns a new array with the values of the stack, from top (last pushed) to bottom.
 	 * 
 	 * @example
-	 * const s = new Stack([10,20,30]);
-	 * s.toArray(); // [10,20,30]
+	 * const s = new Stack([10, 20, 30]);
+	 * s.toArray(); // [30, 20, 10]
 	 * 
-	 * @returns {Number} The number of nodes in the stack.
+	 * @returns {Array<*>} The values of the stack.
 	 */
 	toArray() {
 		const arr = [];

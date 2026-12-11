@@ -1,16 +1,23 @@
 /**
  * @class
  * @name LLNode
- * @classdesc Represents a node in a linked list.
+ * @classdesc A node of a {@link LinkedList}. Exported as `LLNode`.
  * 
- * @param {*} [value] - The value to be stored in the node.
+ * @example
+ * const node = new LLNode("A");
+ * node.value; // "A"
+ * node.next; // null
  * 
- * @property {*} value - The value stored in the node
- * @property {LLNode} next - The next node in the list
+ * @param {*} [value] - The value to store in the node.
+ * 
+ * @property {*} value - The value stored in the node.
+ * @property {LLNode|null} next - The next node in the list, or `null`.
  */
 class Node {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {*} */
 		this.value = value;
+		/** @type {Node|null} */
 		this.next = null;
 	}
 }
@@ -19,20 +26,28 @@ class Node {
  * @class
  * @name LinkedList
  * @classdesc
- * Represents a linked list data structure.
+ * A singly linked list: every node points to the next node.
  * 
  * @see https://en.wikipedia.org/wiki/Linked_list
  * 
- * @param {*} [value] - The value to initialize the list with (optional).
+ * @example
+ * new LinkedList(); // []
+ * new LinkedList("Beep"); // ["Beep"]
+ * new LinkedList([10, 20, 30]); // [10, 20, 30]
  * 
- * @property {LLNode} head - The first node in the list
- * @property {LLNode} tail - The last node in the list
- * @property {Number} size - The number of nodes in the list
+ * @param {Array<*>|*} [value] - A value, or an array whose items are added in order, to start the list with.
+ * 
+ * @property {LLNode|null} head - The first node in the list, or `null` when empty.
+ * @property {LLNode|null} tail - The last node in the list, or `null` when empty.
+ * @property {number} size - The number of nodes in the list.
  */
 class LinkedList {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {Node|null} */
 		this.head = null; // first node to be added
+		/** @type {Node|null} */
 		this.tail = null;  // last node to be added
+		/** @type {number} */
 		this.size = 0;
 
 		if (Array.isArray(value)) value.forEach((v) => this.push(v));
@@ -40,17 +55,13 @@ class LinkedList {
 	}
 
 	/**
-	 * Prints the values of the linked list.
+	 * Logs every value of the list to the console, one per line, from head to tail.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push("Apple");
-	 * ll.push("Banana");
-	 * ll.push("Cherry");
+	 * const ll = new LinkedList(["Apple", "Banana", "Cherry"]);
+	 * ll.print(); // logs "Apple", "Banana" and "Cherry"
 	 * 
-	 * ll.print(); // Apple, Banana, Cherry
-	 * 
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	print() {
 		let temp = this.head;
@@ -62,9 +73,14 @@ class LinkedList {
 	}
 
 	/**
-	 * Clears the linked list, removing all elements.
+	 * Removes every node from the list.
 	 * 
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @example
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.clear();
+	 * ll.toArray(); // []
+	 * 
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	clear() {
 		this.head = null;
@@ -74,19 +90,17 @@ class LinkedList {
 	}
 
 	/**
-	 * Retrieves the value at the specified index in the linked list.
+	 * Returns the value (or the node) at the given index, walking the list from the head.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.get(1); // 20
+	 * ll.get(1, true); // the LLNode holding 20
+	 * ll.get(3); // undefined (out of range)
 	 * 
-	 * ll.get(1); // 10
-	 * 
-	 * @param {number} index - The index of the value to retrieve.
-	 * @param {boolean} [returnNode=false] - Specifies whether to return the Node instead of the value.
-	 * @returns {*} The value at the specified index, or undefined if index is out of bounds.
+	 * @param {number} index - The zero-based index.
+	 * @param {boolean} [returnNode=false] - When `true` returns the node instead of its value.
+	 * @returns {*|Node|undefined} The value (or node) at `index`, or `undefined` when `index` is out of range.
 	 */
 	get(index, returnNode = false) {
 		if (index < 0 || index >= this.size) return undefined;
@@ -100,19 +114,16 @@ class LinkedList {
 	}
 
 	/**
-	 * Sets the value at the specified index in the linked list.
+	 * Replaces the value at the given index.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.set(1, 0); // true, the list is now [10, 0, 30]
+	 * ll.set(3, 0); // false (out of range)
 	 * 
-	 * ll.set(1, 0); // 0
-	 * 
-	 * @param {number} index - The index of the value to set.
-	 * @param {*} value - The new value to set.
-	 * @returns {boolean} True if the value was set successfully, false otherwise.
+	 * @param {number} index - The zero-based index.
+	 * @param {*} value - The new value.
+	 * @returns {boolean} `true` when the value was set, `false` when `index` is out of range.
 	 */
 	set(index, value) {
 		const node = this.get(index, true);
@@ -123,19 +134,14 @@ class LinkedList {
 	}
 
 	/**
-	 * Adds a new value at the start of the linked list.
+	 * Adds a value to the beginning of the list.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
-	 * 
-	 * ll.unshift(0); // 0,10,20,30
-	 * 
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.unshift(0); // the list is now [0, 10, 20, 30]
 	 * 
 	 * @param {*} value - The value to add.
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	unshift(value) {
 		const newNode = new Node(value);
@@ -150,16 +156,14 @@ class LinkedList {
 	}
 
 	/**
-	 * Adds a new value at the end of the linked list.
+	 * Adds a value to the end of the list.
 	 * 
 	 * @example
 	 * const ll = new LinkedList();
-	 * ll.push(10); // 10
-	 * ll.push(20); // 10,20
-	 * ll.push(30); // 10,20,30
+	 * ll.push(10).push(20).push(30); // the list is now [10, 20, 30]
 	 * 
 	 * @param {*} value - The value to add.
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	push(value) {
 		const newNode = new Node(value);
@@ -176,19 +180,17 @@ class LinkedList {
 	}
 
 	/**
-	 * Adds a new value at the given index of the linked list.
+	 * Inserts a value at the given index, moving the following values one position forward.
+	 * `index` may be equal to `size` (adds to the end).
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.insert(1, 55); // the list is now [10, 55, 20, 30]
+	 * ll.insert(9, 0); // false (out of range)
 	 * 
-	 * ll.insert(1,55); // 10,55,20,30
-	 * 
-	 * @param {number} index - The index at which to add the value.
-	 * @param {*} value - The value to add.
-	 * @returns {boolean} True if the value was added successfully, false otherwise.
+	 * @param {number} index - The zero-based index, from `0` to `size`.
+	 * @param {*} value - The value to insert.
+	 * @returns {LinkedList|false} The current list, or `false` when `index` is out of range.
 	 */
 	insert(index, value) {
 		if (index === 0) return this.unshift(value);
@@ -206,17 +208,14 @@ class LinkedList {
 	}
 
 	/**
-	 * Removes the value at the start of the linked list.
+	 * Removes the first value of the list and returns it.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.shift(); // 10, the list is now [20, 30]
+	 * new LinkedList().shift(); // undefined
 	 * 
-	 * ll.shift(); // 20,30
-	 * 
-	 * @returns {*} The removed value, or undefined if the list is empty.
+	 * @returns {*|undefined} The removed value, or `undefined` when the list is empty.
 	 */
 	shift() {
 		if (!this.size) return undefined;
@@ -232,17 +231,15 @@ class LinkedList {
 	}
 
 	/**
-	 * Removes the value from the end of the linked list.
+	 * Removes the last value of the list and returns it.
+	 * Walks the whole list to find the node before the tail.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.pop(); // 30, the list is now [10, 20]
+	 * new LinkedList().pop(); // undefined
 	 * 
-	 * ll.pop(); // 10,20
-	 * 
-	 * @returns {*} The removed value, or undefined if the list is empty.
+	 * @returns {*|undefined} The removed value, or `undefined` when the list is empty.
 	 */
 	pop() {
 		if (this.size === 0) return undefined;
@@ -264,23 +261,20 @@ class LinkedList {
 	}
 
 	/**
-	 * Removes the value at the given index of the linked list.
+	 * Removes the value at the given index and returns it.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.remove(1); // 20, the list is now [10, 30]
+	 * ll.remove(5); // undefined (out of range)
 	 * 
-	 * ll.shift(1); // 10,30
-	 * 
-	 * @param {number} index - The index at which to remove the value.
-	 * @returns {*} The removed value, or undefined if the index is out of bounds.
+	 * @param {number} index - The zero-based index of the value to remove.
+	 * @returns {*|undefined} The removed value, or `undefined` when `index` is out of range.
 	 */
 	remove(index) {
+		if (index < 0 || index >= this.size) return undefined;
 		if (index === 0) return this.shift();
-		else if (index === this.size) return this.pop();
-		else if (index < 0 || index > this.size) return undefined;
+		if (index === this.size - 1) return this.pop();
 
 		const before = this.get(index - 1, true); // Element before to remove
 		const temp = before.next; // Current element to remove
@@ -292,17 +286,13 @@ class LinkedList {
 	}
 
 	/**
-	 * Reverses the order of the linked list.
+	 * Reverses the order of the list in place.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.reverse().toArray(); // [30, 20, 10]
 	 * 
-	 * ll.reverse(); // 30,20,10
-	 * 
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	reverse() {
 		let temp = this.head;
@@ -310,7 +300,7 @@ class LinkedList {
 		this.tail = temp;
 
 		let prev = null;
-		let next = null;
+		let next;
 
 		for (let i = 0; i < this.size; i++) {
 			next = temp.next;
@@ -323,13 +313,14 @@ class LinkedList {
 	}
 
 	/**
-	 * Sorts the linked list in ascending order.
+	 * Sorts the list in ascending numeric order (`(a, b) => a - b`), in place.
+	 * The nodes are rebuilt, so node references taken before sorting no longer belong to the list.
 	 * 
 	 * @example
-	 * const ll = new LinkedList([50,20,40,10,30]);
-	 * ll.sort(); // 10,20,30,40,50
+	 * const ll = new LinkedList([50, 20, 40, 10, 30]);
+	 * ll.sort().toArray(); // [10, 20, 30, 40, 50]
 	 * 
-	 * @returns {LinkedList} The current LinkedList instance.
+	 * @returns {LinkedList} The current list, to allow chaining.
 	 */
 	sort() {
 		const arr = this.toArray();
@@ -340,17 +331,13 @@ class LinkedList {
 	}
 
 	/**
-	 * Converts the linked list to an array.
+	 * Returns a new array with the values of the list, from head to tail.
 	 * 
 	 * @example
-	 * const ll = new LinkedList();
-	 * ll.push(10);
-	 * ll.push(20);
-	 * ll.push(30);
+	 * const ll = new LinkedList([10, 20, 30]);
+	 * ll.toArray(); // [10, 20, 30]
 	 * 
-	 * ll.toArray(); // [10,20,30]
-	 * 
-	 * @returns {Array} An array containing the values of the linked list.
+	 * @returns {Array<*>} The values of the list.
 	 */
 	toArray() {
 		const result = [];
@@ -368,4 +355,3 @@ class LinkedList {
 export {
 	LinkedList, Node
 };
-

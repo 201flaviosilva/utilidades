@@ -1,6 +1,9 @@
 /**
- * Check if the given array is sorted fom lowest to highest
- * 
+ * Checks if an array is sorted from lowest to highest (ascending, equal neighbours allowed).
+ *
+ * Elements are compared with the `>` operator, so numbers are compared by value and strings alphabetically.
+ * An empty array, or an array with one element, is sorted.
+ *
  * @example
  * isSorted([]) // true
  * isSorted([0,0,0,0]) // true
@@ -9,10 +12,10 @@
  * isSorted([1,2,3]) // true
  * isSorted(["B","A","D"]) // false
  * isSorted(["A","B","C"]) // true
- * 
- * @param {any} arr - the array to check
- * @returns {boolean} true if the array is sorted
- * 
+ *
+ * @param {Array<*>} [arr=[]] - The array to check.
+ * @returns {boolean} `true` if the array is sorted in ascending order.
+ *
  * @function isSorted
  * @memberof Arrays
  */

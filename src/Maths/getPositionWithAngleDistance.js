@@ -1,22 +1,23 @@
 /**
  * @typedef {Object} Point
- * @property {number} x - The X Coordinate
- * @property {number} y - The Y Coordinate
+ * @property {number} x - The X coordinate.
+ * @property {number} y - The Y coordinate.
  */
 
 /**
- * Calculates de position (x,y) of a object based in the angle and distance
- * 
- * @example
- * getPositionWithAngleDistance(10, 100); // { x: -83.90715290764524, y: -54.40211108893698 }
- * 
- * @param {number} angle - the angle to evaluate
- * @param {number} distance - the distance to evaluate
- * @param {Object} [origin] - origin position to analyze
- * @param {number} [origin.x=0] - x axis value
- * @param {number} [origin.y=0] - y axis value
- * @returns {Point} position {x:number,y:number} the x and y position
- * 
+ * Calculates the position reached by moving a distance from an origin in the direction of an angle.
+ *
+ * The angle is in radians, measured from the positive X axis.
+ *
+ * @example getPositionWithAngleDistance(0, 10); // { x: 10, y: 0 }
+ * @example getPositionWithAngleDistance(0, 10, { x: 5, y: 5 }); // { x: 15, y: 5 }
+ * @example getPositionWithAngleDistance(10, 100); // { x: -83.90715290764524, y: -54.40211108893698 }
+ *
+ * @param {number} angle - The direction, in radians.
+ * @param {number} distance - The distance to move from the origin.
+ * @param {Point} [origin={x: 0, y: 0}] - The starting position.
+ * @returns {Point} The new position.
+ *
  * @function getPositionWithAngleDistance
  * @memberof Maths
  */

@@ -1,17 +1,27 @@
 /**
  * @class
  * @name DLLNode
- * @classdesc Represents a node in a doubly linked list.
+ * @classdesc A node of a {@link DoublyLinkedList}. Exported as `DLLNode`.
  * 
- * @param {*} [value] - The value to be stored in the node.
+ * @example
+ * const node = new DLLNode("A");
+ * node.value; // "A"
+ * node.next; // null
+ * node.prev; // null
  * 
- * @property {*} value - The value stored in the node
- * @property {DLLNode|null} next - The next node in the list
+ * @param {*} [value] - The value to store in the node.
+ * 
+ * @property {*} value - The value stored in the node.
+ * @property {DLLNode|null} next - The next node in the list, or `null`.
+ * @property {DLLNode|null} prev - The previous node in the list, or `null`.
  */
 class Node {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {*} */
 		this.value = value;
+		/** @type {Node|null} */
 		this.next = null;
+		/** @type {Node|null} */
 		this.prev = null;
 	}
 }
@@ -20,25 +30,28 @@ class Node {
  * @class
  * @name DoublyLinkedList
  * @classdesc
- * Represents a doubly linked list data structure.
+ * A doubly linked list: every node points to the next and to the previous node.
  * 
  * @see https://en.wikipedia.org/wiki/Doubly_linked_list
  * 
  * @example
- * new DoublyLinkedList();
- * new DoublyLinkedList("Beep");
- * new DoublyLinkedList([10,20,30]);
+ * new DoublyLinkedList(); // []
+ * new DoublyLinkedList("Beep"); // ["Beep"]
+ * new DoublyLinkedList([10, 20, 30]); // [10, 20, 30]
  * 
- * @param {Array|*} value - The value to initialize the list with (optional).
+ * @param {Array<*>|*} [value] - A value, or an array whose items are added in order, to start the list with.
  * 
- * @property {DLLNode} head - The first node in the list
- * @property {DLLNode} tail - The last node in the list
- * @property {Number} size - The number of nodes in the list
+ * @property {DLLNode|null} head - The first node in the list, or `null` when empty.
+ * @property {DLLNode|null} tail - The last node in the list, or `null` when empty.
+ * @property {number} size - The number of nodes in the list.
  */
 class DoublyLinkedList {
-	constructor(value) {
+	constructor(/** @type {*=} */ value) {
+		/** @type {Node|null} */
 		this.head = null; // first node to be added
+		/** @type {Node|null} */
 		this.tail = null;  // last node to be added
+		/** @type {number} */
 		this.size = 0;
 
 		if (Array.isArray(value)) value.forEach((v) => this.push(v));
@@ -46,13 +59,13 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Prints the values of the linked list.
+	 * Logs every value of the list to the console, one per line, from head to tail.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.print(); // 10,20,30
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.print(); // logs 10, 20 and 30
 	 * 
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	print() {
 		let temp = this.head;
@@ -64,14 +77,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Clears the linked list.
+	 * Removes every node from the list.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
 	 * dll.clear();
 	 * dll.toArray(); // []
 	 * 
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	clear() {
 		this.head = null;
@@ -81,15 +94,18 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Retrieves the value at the specified index in the linked list.
+	 * Returns the value (or the node) at the given index.
+	 * The list is walked from the head or from the tail, whichever is closer.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
 	 * dll.get(1); // 20
+	 * dll.get(1, true); // the DLLNode holding 20
+	 * dll.get(3); // undefined (out of range)
 	 * 
-	 * @param {Number} index - The index of the value to retrieve.
-	 * @param {Boolean} returnNode - Whether to return the Node or the value.
-	 * @returns {Number|DLLNode} The value at the specified index, or the Node if returnNode is true.
+	 * @param {number} index - The zero-based index.
+	 * @param {boolean} [returnNode=false] - When `true` returns the node instead of its value.
+	 * @returns {*|Node|undefined} The value (or node) at `index`, or `undefined` when `index` is out of range.
 	 */
 	get(index, returnNode = false) {
 		if (index < 0 || index >= this.size) return undefined;
@@ -111,15 +127,16 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Sets the value at the specified index in the linked list.
+	 * Replaces the value at the given index.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.set(1, 0); // 0
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.set(1, 0); // true, the list is now [10, 0, 30]
+	 * dll.set(3, 0); // false (out of range)
 	 * 
-	 * @param {Number} index - The index of the value to set.
-	 * @param {Number} value - The new value to set.
-	 * @returns {Boolean} True if the value was set successfully, false otherwise.
+	 * @param {number} index - The zero-based index.
+	 * @param {*} value - The new value.
+	 * @returns {boolean} `true` when the value was set, `false` when `index` is out of range.
 	 */
 	set(index, value) {
 		const node = this.get(index, true);
@@ -130,14 +147,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Adds a new value to the beginning of the linked list.
+	 * Adds a value to the beginning of the list.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.unshift(0); // 0,10,20,30
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.unshift(0); // the list is now [0, 10, 20, 30]
 	 * 
-	 * @param {Number} value - The value to add.
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @param {*} value - The value to add.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	unshift(value) {
 		if (!this.head) return this.push(value);
@@ -153,14 +170,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Adds a new value to the end of the linked list.
+	 * Adds a value to the end of the list.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.push(40); // 10,20,30,40
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.push(40); // the list is now [10, 20, 30, 40]
 	 * 
-	 * @param {Number} value - The value to add.
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @param {*} value - The value to add.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	push(value) {
 		const newNode = new Node(value);
@@ -179,15 +196,17 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Inserts a new value at the specified index in the linked list.
+	 * Inserts a value at the given index, moving the following values one position forward.
+	 * `index` may be equal to `size` (adds to the end).
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.insert(1, 0); // 0,10,20,30
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.insert(1, 0); // the list is now [10, 0, 20, 30]
+	 * dll.insert(9, 0); // false (out of range)
 	 * 
-	 * @param {Number} index - The index to insert the value at.
-	 * @param {Number} value - The value to insert.
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @param {number} index - The zero-based index, from `0` to `size`.
+	 * @param {*} value - The value to insert.
+	 * @returns {DoublyLinkedList|false} The current list, or `false` when `index` is out of range.
 	 */
 	insert(index, value) {
 		if (index === 0) return this.unshift(value);
@@ -208,13 +227,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Removes the value at the start of the linked list.
+	 * Removes the first value of the list and returns it.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.shift(); // 20,30
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.shift(); // 10, the list is now [20, 30]
+	 * new DoublyLinkedList().shift(); // undefined
 	 * 
-	 * @returns {Number} The value that was removed.
+	 * @returns {*|undefined} The removed value, or `undefined` when the list is empty.
 	 */
 	shift() {
 		if (this.size === 0) return;
@@ -234,13 +254,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Removes the value from the end of the linked list.
+	 * Removes the last value of the list and returns it.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.pop(); // 10,20
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.pop(); // 30, the list is now [10, 20]
+	 * new DoublyLinkedList().pop(); // undefined
 	 * 
-	 * @returns {Number} The value that was removed.
+	 * @returns {*|undefined} The removed value, or `undefined` when the list is empty.
 	 */
 	pop() {
 		if (this.size === 0) return;
@@ -260,14 +281,15 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Removes the value at the given index of the linked list.
+	 * Removes the value at the given index and returns it.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.remove(1); // 10,30
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.remove(1); // 20, the list is now [10, 30]
+	 * dll.remove(5); // false (out of range)
 	 * 
-	 * @param {Number} index - The index of the value to remove.
-	 * @returns {Number} The value that was removed.
+	 * @param {number} index - The zero-based index of the value to remove.
+	 * @returns {*|false} The removed value, or `false` when `index` is out of range.
 	 */
 	remove(index) {
 		if (index < 0 || index >= this.size) return false;
@@ -289,13 +311,13 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Reverses the linked list.
+	 * Reverses the order of the list in place.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.reverse(); // 30,20,10
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.reverse().toArray(); // [30, 20, 10]
 	 * 
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	reverse() {
 		if (this.head === null || this.head === this.tail) return this;
@@ -305,7 +327,7 @@ class DoublyLinkedList {
 		this.tail = temp;
 
 		let prev = null;
-		let next = null;
+		let next;
 
 		for (let i = 0; i < this.size; i++) {
 			next = temp.next;
@@ -318,13 +340,14 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Sorts the linked list in ascending order.
+	 * Sorts the list in ascending numeric order (`(a, b) => a - b`), in place.
+	 * The nodes are rebuilt, so node references taken before sorting no longer belong to the list.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([50,20,40,10,30]);
-	 * dll.sort(); // 10,20,30,40,50
+	 * const dll = new DoublyLinkedList([50, 20, 40, 10, 30]);
+	 * dll.sort().toArray(); // [10, 20, 30, 40, 50]
 	 * 
-	 * @returns {DoublyLinkedList} The current DoublyLinkedList instance.
+	 * @returns {DoublyLinkedList} The current list, to allow chaining.
 	 */
 	sort() {
 		const arr = this.toArray();
@@ -335,13 +358,13 @@ class DoublyLinkedList {
 	}
 
 	/**
-	 * Returns an array representation of the linked list.
+	 * Returns a new array with the values of the list, from head to tail.
 	 * 
 	 * @example
-	 * const dll = new DoublyLinkedList([10,20,30]);
-	 * dll.toArray(); // [10,20,30]
+	 * const dll = new DoublyLinkedList([10, 20, 30]);
+	 * dll.toArray(); // [10, 20, 30]
 	 * 
-	 * @returns {Array} The array representation of the linked list.
+	 * @returns {Array<*>} The values of the list.
 	 */
 	toArray() {
 		const arr = [];
@@ -359,4 +382,3 @@ class DoublyLinkedList {
 export {
 	DoublyLinkedList, Node
 };
-

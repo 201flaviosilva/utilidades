@@ -1,13 +1,17 @@
 /**
- * Checks if a number is a decimal by verifying if it has a fractional part.
- * 
+ * Checks whether a number has a fractional part.
+ *
  * @example
  * isDecimal(1.5); // true
+ * isDecimal(-0.1); // true
  * isDecimal(1); // false
+ * isDecimal(NaN); // throws Error
  *
  * @param {number} number - The number to check.
- * @return {boolean} Returns true if the number is a decimal, false otherwise.
- * 
+ * @returns {boolean} `true` when the number has a fractional part, `false` otherwise.
+ *
+ * @throws {Error} If the input is not a finite number (not a number, `NaN` or `±Infinity`).
+ *
  * @function isDecimal
  * @memberof Maths
  */
