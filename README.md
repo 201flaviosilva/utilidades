@@ -44,7 +44,7 @@ console.log(randomNumber(1, 20));
 | `npm run types`   | Build the types                                                   |
 | `npm run compile` | Builds code bundle with production settings (minification, etc..) |
 | `npm run build`   | Bundle the code, create the types and teh docs folder             |
-| `npm run bump`    | Update lib in the npm                                             |
+| `npm run release` | Audit deps, test, build and publish to npm                        |
 
 ## Links
 - [WebPage (Documentation)](https://201flaviosilva.github.io/utilidades/);

@@ -20,16 +20,13 @@
     "recurse": true,
     "readme": "README.md",
     "template": "node_modules/clean-jsdoc-theme",
-    "theme_opts": {
-      "theme": "dark",
-      "title": "Utilidades",
-      "menu": [
-        {
-          "title": "GitHub",
-          "link": "https://github.com/201flaviosilva/utilidades/",
-          "target": "_blank"
-        }
-      ]
-    }
+    "siteName": "Utilidades",
+    "menu": [
+      {
+        "title": "GitHub",
+        "link": "https://github.com/201flaviosilva/utilidades/",
+        "target": "_blank"
+      }
+    ]
   }
 }
