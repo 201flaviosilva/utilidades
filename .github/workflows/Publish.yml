@@ -1,0 +1,71 @@
+name: Publish to npm
+
+# Runs when a GitHub Release is published (tag vX.Y.Z matching package.json).
+# Uses npm trusted publishing (OIDC): no NPM_TOKEN secret. Configure the trusted
+# publisher once on npmjs.com (package settings -> Trusted publishing):
+# repository 201flaviosilva/utilidades, workflow Publish.yml, environment npm.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+
+      # trusted publishing needs a recent npm 11
+      - name: Use npm 11
+        run: npm install --global npm@11.19.1 --ignore-scripts
+
+      - name: Check that the release tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::Release tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Install dependencies (lockfile only, no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Verify registry signatures
+        run: npm audit signatures
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build (bundle, API docs, types)
+        run: npm run build
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public

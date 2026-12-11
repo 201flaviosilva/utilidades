@@ -1,0 +1,10 @@
+name: utilidades CodeQL config
+
+# Analyse the source only: dist/ and types/ are generated (and dist/ is minified),
+# docs/ is the generated API site.
+paths-ignore:
+  - dist
+  - types
+  - docs
+  - node_modules
+  - coverage

@@ -1,35 +1,48 @@
-name: Github Pages Deploy
+name: Deploy API docs
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths:
+      - "src/**"
+      - "README.md"
+      - "jsdoc.conf.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/DeployDoc.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: deploy-docs
+  cancel-in-progress: false
+
 jobs:
-  build:
+  deploy:
+    name: Build and deploy to gh-pages
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
           cache: npm
 
-      - name: Install
+      - name: Install dependencies (lockfile only, no install scripts)
         run: npm ci --ignore-scripts
 
-      - name: Build
+      - name: Build API docs
         run: npm run jsdoc
 
       - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          branch: gh-pages # The branch the action should deploy to.
-          folder: docs # The folder the action should deploy.
+          branch: gh-pages
+          folder: docs
