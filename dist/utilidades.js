@@ -1064,6 +1064,7 @@ var st = {
 		lint: "eslint .",
 		"lint:fix": "eslint . --fix",
 		jsdoc: "jsdoc -c jsdoc.conf.json",
+		"docs:serve": "vite preview --outDir docs --base /utilidades/ --host 127.0.0.1 --port 4173",
 		types: "tsc src/main.js --declaration --allowJs --emitDeclarationOnly --rootDir src --outDir types",
 		compile: "vite build",
 		build: "npm run clear && npm run compile && npm run jsdoc && npm run types",
