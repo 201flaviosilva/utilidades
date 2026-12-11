@@ -1,14 +1,16 @@
 /**
- * Calculates the percentage of a given value in relation to a total value
+ * Calculates which percentage of `total` the given value represents.
+ *
+ * A `total` of 0 returns `Infinity`, `-Infinity` or `NaN`.
  *
  * @example
- * percentage(10, 100); // returns 10
- * percentage(40, 40); // returns 100
- * percentage(40, 20); // returns 200
+ * percentage(10, 100); // 10
+ * percentage(40, 40); // 100
+ * percentage(40, 20); // 200
  *
- * @param {number} value - The value to be calculated as a percentage
- * @param {number} total - The total value to be used as reference
- * @returns {number} The calculated percentage
+ * @param {number} value - The part.
+ * @param {number} total - The whole, which counts as 100%.
+ * @returns {number} `value` as a percentage of `total`.
  *
  * @function percentage
  * @memberof Maths

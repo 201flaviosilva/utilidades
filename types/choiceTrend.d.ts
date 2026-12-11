@@ -1,12 +1,15 @@
 /**
- * This function will return the index of the random selected item of a array based in the passed probably
+ * Picks a random index, where each index has the probability given in `options`.
  *
- * @example choiceTrend([0.25, 0.5, 0.25]); // 1
- * @example choiceTrend([0.5, 0.5]); // 0
- * @example choiceTrend([0.1, 0.9]); // 1
- * @example choiceTrend([0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1]); // 7
+ * The probabilities are expected to sum to 1. If they sum to less than 1 and the random
+ * value falls above the total, no index is picked and `undefined` is returned.
  *
- * @param {number[]} options
- * @returns {number} returns the index of the selected
+ * @example choiceTrend([0.25, 0.5, 0.25]); // 0, 1 or 2 (1 is picked half of the time)
+ * @example choiceTrend([0.1, 0.9]); // 0 or 1 (1 is picked 90% of the time)
+ * @example choiceTrend([0, 1]); // 1
+ * @example choiceTrend([0.2, 0.2]); // 0, 1 or undefined (60% of the time)
+ *
+ * @param {number[]} [options=[0.25, 0.5, 0.25]] - The probability (0 to 1) of each index.
+ * @returns {number|undefined} The selected index, or `undefined` if the probabilities sum to less than the random value.
  */
-export function choiceTrend(options?: number[]): number;
+export function choiceTrend(options?: number[]): number | undefined;

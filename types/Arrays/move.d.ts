@@ -1,34 +1,38 @@
 /**
- * @description
- * Move an array element to the right
+ * Rotates the elements of an array to the left: the first element moves to the end.
+ *
+ * **Changes the original array** and returns it.
  *
  * @example moveLeft([1,2,3,4,5]); // [2,3,4,5,1]
  * @example moveLeft([1,2,3,4,5], 2); // [3,4,5,1,2]
  * @example moveLeft(["a","b","c","d","e"], 7) // ["c","d","e","a","b"]
  * @example moveLeft(["a","b"], 3) // ["b","a"]
  *
- * @param {any[]} array - The array to move
- * @param {number} times - The number of times to move the array
- * @returns {any[]}
+ * @template T
+ * @param {Array<T>} [array=[]] - The array to rotate.
+ * @param {number} [times=1] - How many positions to rotate.
+ * @returns {Array<T>} The same array, rotated.
  *
  * @function moveLeft
  * @memberof Arrays
  */
-export function moveLeft(array?: any[], times?: number): any[];
+export function moveLeft<T>(array?: Array<T>, times?: number): Array<T>;
 /**
- * @description
- * Move an array element to the left
+ * Rotates the elements of an array to the right: the last element moves to the start.
  *
- * @example moveLeft([1,2,3,4,5]); // [5,1,2,3,4]
- * @example moveLeft([1,2,3,4,5], 2); // [4,5,1,2,3]
- * @example moveLeft(["a","b","c","d","e"], 7) // ["d","e","a","b","c"]
- * @example moveLeft(["a","b"], 3) // ["b","a"]
+ * **Changes the original array** and returns it.
  *
- * @param {any[]} array - The array to move
- * @param {number} times - The number of times to move the array
- * @returns {any[]}
+ * @example moveRight([1,2,3,4,5]); // [5,1,2,3,4]
+ * @example moveRight([1,2,3,4,5], 2); // [4,5,1,2,3]
+ * @example moveRight(["a","b","c","d","e"], 7) // ["d","e","a","b","c"]
+ * @example moveRight(["a","b"], 3) // ["b","a"]
+ *
+ * @template T
+ * @param {Array<T>} [array=[]] - The array to rotate.
+ * @param {number} [times=1] - How many positions to rotate.
+ * @returns {Array<T>} The same array, rotated.
  *
  * @function moveRight
- * @memberof Array
+ * @memberof Arrays
  */
-export function moveRight(array?: any[], times?: number): any[];
+export function moveRight<T>(array?: Array<T>, times?: number): Array<T>;

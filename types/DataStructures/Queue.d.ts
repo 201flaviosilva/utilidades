@@ -1,111 +1,128 @@
 /**
  * @class
  * @name QueueNode
- * @classdesc Represents a node to be used in a Queue class
+ * @classdesc A node of a {@link Queue}. Exported as `QueueNode`.
  *
- * @param {*} [value] - The value to be stored in the node
+ * @example
+ * const node = new QueueNode("A");
+ * node.value; // "A"
+ * node.next; // null
  *
- * @property {*} value - The value stored in the node
- * @property {QueueNode} next - The next node in the queue
+ * @param {*} [value] - The value to store in the node.
+ *
+ * @property {*} value - The value stored in the node.
+ * @property {QueueNode|null} next - The next node in the queue (the one dequeued after this), or `null`.
  */
 export class Node {
-    constructor(value: any);
+    constructor(value: any | undefined);
+    /** @type {*} */
     value: any;
-    next: any;
+    /** @type {Node|null} */
+    next: Node | null;
 }
 /**
  * @class
  * @name Queue
  * @classdesc
- * Represents a Queue data structure
+ * A queue (first in, first out): values are added at the end and removed from the front.
  *
  * @see https://en.wikipedia.org/wiki/Queue_(abstract_data_type)
  *
  * @example
- * new Queue();
- * new Queue("Beep");
- * new Queue([10,20,30]);
+ * new Queue(); // []
+ * new Queue("Beep"); // ["Beep"]
+ * new Queue([10, 20, 30]); // [10, 20, 30], 10 is the first to leave
  *
- * @param {Array|*} value - The value to initialize the queue with (optional).
+ * @param {Array<*>|*} [value] - A value, or an array whose items are enqueued in order, to start the queue with.
  *
- * @property {QueueNode} first - The first node in the queue
- * @property {QueueNode} last - The last node in the queue
- * @property {Number} size - The number of nodes in the queue
+ * @property {QueueNode|null} first - The node at the front of the queue (next to leave), or `null` when empty.
+ * @property {QueueNode|null} last - The node at the end of the queue (last added), or `null` when empty.
+ * @property {number} size - The number of values in the queue.
  */
 export class Queue {
-    constructor(value: any);
-    first: any;
-    last: Node;
+    constructor(value: any | undefined);
+    /** @type {Node|null} */
+    first: Node | null;
+    /** @type {Node|null} */
+    last: Node | null;
+    /** @type {number} */
     size: number;
     /**
-     * Adds a new value to the end of the queue
+     * Adds a value to the end of the queue.
      *
      * @example
-     * const q = new Queue([10,20]);
-     * q.enqueue(30); // [10,20,30]
+     * const q = new Queue([10, 20]);
+     * q.enqueue(30); // the queue is now [10, 20, 30]
      *
-     * @param {Number} value - The value to add.
-     * @returns {Queue} The current Queue instance.
+     * @param {*} value - The value to add.
+     * @returns {Queue} The current queue, to allow chaining.
      */
-    enqueue(value: number): Queue;
+    enqueue(value: any): Queue;
     /**
-     * Removes and returns the first value in the queue
+     * Removes the value at the front of the queue and returns it.
      *
      * @example
-     * const q = new Queue([10,20,30]);
-     * q.dequeue(); // [20,30]
+     * const q = new Queue([10, 20, 30]);
+     * q.dequeue(); // 10, the queue is now [20, 30]
+     * q.dequeue(true); // the QueueNode holding 20, the queue is now [30]
+     * new Queue().dequeue(); // undefined
      *
-     * @returns {Queue} The current Queue instance.
+     * @param {boolean} [returnNode=false] - When `true` returns the removed node instead of its value.
+     * @returns {*|Node|undefined} The removed value (or node), or `undefined` when the queue is empty.
      */
-    dequeue(returnNode?: boolean): Queue;
+    dequeue(returnNode?: boolean): any | Node | undefined;
     /**
-     * Returns the first value in the queue
+     * Returns the value at the front of the queue without removing it.
      *
      * @example
-     * const q = new Queue([10,20,30]);
+     * const q = new Queue([10, 20, 30]);
      * q.peek(); // 10
+     * q.peek(true); // the QueueNode holding 10
+     * new Queue().peek(); // undefined
      *
-     * @param {Boolean} returnNode - Whether to return the node or just the value.
-     * @returns {*|QueueNode} The value in the first node.
+     * @param {boolean} [returnNode=false] - When `true` returns the node instead of its value.
+     * @returns {*|Node|undefined} The first value (or node), or `undefined` when the queue is empty.
      */
-    peek(returnNode?: boolean): any | QueueNode;
+    peek(returnNode?: boolean): any | Node | undefined;
     /**
-     * Clears the queue
+     * Removes every value from the queue.
      *
      * @example
-     * const q = new Queue([10,20,30]);
-     * q.clear(); // []
+     * const q = new Queue([10, 20, 30]);
+     * q.clear();
+     * q.toArray(); // []
      *
+     * @returns {Queue} The current queue, to allow chaining.
      */
-    clear(): this;
+    clear(): Queue;
     /**
-     * Prints the values of the queue
+     * Logs every value of the queue to the console, one per line, from front to end.
      *
      * @example
-     * const q = new Queue([10,20,30]);
-     * q.print(); // 10,20,30
+     * const q = new Queue([10, 20, 30]);
+     * q.print(); // logs 10, 20 and 30
      *
-     * @returns {Queue} The current Queue instance.
+     * @returns {Queue} The current queue, to allow chaining.
      */
     print(): Queue;
     /**
-     * Checks if the queue is empty
+     * Checks whether the queue has no values.
      *
      * @example
-     * const q = new Queue([10,20,30]);
-     * q.isEmpty(); // false
+     * new Queue([10, 20, 30]).isEmpty(); // false
+     * new Queue().isEmpty(); // true
      *
-     * @returns {Boolean} Whether or not the queue is empty.
+     * @returns {boolean} `true` when the queue is empty.
      */
     isEmpty(): boolean;
     /**
-     * Returns a new array of the values in the queue
+     * Returns a new array with the values of the queue, from front (next to leave) to end.
      *
      * @example
-     * const q = new Queue([10,20,30]);
-     * q.toArray(); // [10,20,30]
+     * const q = new Queue([10, 20, 30]);
+     * q.toArray(); // [10, 20, 30]
      *
-     * @returns {Array} An array of the values in the queue.
+     * @returns {Array<*>} The values of the queue.
      */
-    toArray(): any[];
+    toArray(): Array<any>;
 }

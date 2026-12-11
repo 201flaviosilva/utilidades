@@ -1,5 +1,7 @@
 /**
- * Check is a number is multiple of other
+ * Checks whether a number is a multiple of another (divides by it with no remainder).
+ *
+ * `0` is a multiple of every non-zero number; any number with a divisor of `0` returns `false`.
  *
  * @example
  * isMultipleOf(1, 2); // false
@@ -12,9 +14,9 @@
  * isMultipleOf(15, 5); // true
  * isMultipleOf(14, 5); // false
  *
- * @param {number} dividend - the number check is multiple
- * @param {number} divisor - divisor number
- * @returns {boolean}
+ * @param {number} dividend - The number to check.
+ * @param {number} divisor - The number it should be a multiple of.
+ * @returns {boolean} `true` when `dividend` is a multiple of `divisor`.
  *
  * @function isMultipleOf
  * @memberof Maths

@@ -1,33 +1,33 @@
 /**
- * Compare if there is truthy value.
- * Return true if all values are truthy.
+ * Checks whether all the given values are truthy (logical AND).
+ * Returns `true` when called with no values.
  *
  * @example
  * and(false, false, false); // false
- * and(true, false, false); // false
  * and(true, false, true); // false
  * and(true, true, true); // true
+ * and(1, "a", {}); // true
  *
- * @param {any} args - values to check
- * @returns {boolean}
+ * @param {...*} args - The values to check.
+ * @returns {boolean} `true` if every value is truthy.
  */
-export function and(...args: any): boolean;
+export function and(...args: any[]): boolean;
 /**
- * Compare if one of the value are truthy.
- * Return true if one are truthy.
+ * Checks whether at least one of the given values is truthy (logical OR).
+ * Returns `false` when called with no values.
  *
  * @example
  * or(false, false, false); // false
  * or(true, false, true); // true
  * or(false, true, false); // true
- * or(true, true, true); // true
+ * or(0, "", "a"); // true
  *
- * @param {any} args - values to check
- * @returns {boolean}
+ * @param {...*} args - The values to check.
+ * @returns {boolean} `true` if at least one value is truthy.
  */
-export function or(...args: any): boolean;
+export function or(...args: any[]): boolean;
 /**
- * Return false if both values are truthy ou falsy.
+ * Checks whether exactly one of the two values is truthy (logical XOR).
  *
  * @example
  * xor(false, false); // false
@@ -35,8 +35,8 @@ export function or(...args: any): boolean;
  * xor(false, true); // true
  * xor(true, true); // false
  *
- * @param {any} value1 - value 1 to compare
- * @param {any} value2 - value 2 to compare
- * @returns {boolean}
+ * @param {*} value1 - The first value.
+ * @param {*} value2 - The second value.
+ * @returns {boolean} `true` if one value is truthy and the other is falsy.
  */
 export function xor(value1: any, value2: any): boolean;

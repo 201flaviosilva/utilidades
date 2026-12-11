@@ -1,25 +1,25 @@
 /**
- * A Narcissistic Number is a number of length l in which the sum of its digits to the power of l is equal to the original number. If this seems confusing, refer to the example below.
+ * Checks whether a number is narcissistic: equal to the sum of its digits, each raised to the power of the number of digits.
  *
- * Ex: 153, where l = 3 ( the number of digits in 153 )
- * 13 + 53 + 33 = 153
+ * For example, 153 has 3 digits and 1³ + 5³ + 3³ = 153.
+ * Intended for non-negative integers; negative numbers return `false`.
  *
  * @see {@link https://en.wikipedia.org/wiki/Narcissistic_number}
  * @see {@link https://www.codewars.com/kata/56b22765e1007b79f2000079/}
  *
  * @example
- * isNarcissistic(153); // true
- * isNarcissistic(1); // true
- * isNarcissistic(435); // false
- * isNarcissistic(370); // true
- * isNarcissistic(324); // false
- * isNarcissistic(371); // true
- * isNarcissistic(4328); // false
- * isNarcissistic(407); // true
- * isNarcissistic(3248); // false
+ * isNarcissisticNumber(153); // true
+ * isNarcissisticNumber(1); // true
+ * isNarcissisticNumber(435); // false
+ * isNarcissisticNumber(370); // true
+ * isNarcissisticNumber(324); // false
+ * isNarcissisticNumber(371); // true
+ * isNarcissisticNumber(4328); // false
+ * isNarcissisticNumber(407); // true
+ * isNarcissisticNumber(3248); // false
  *
- * @param {number} n - number to check if a narcissistic
- * @returns {boolean}
+ * @param {number} n - The number to check.
+ * @returns {boolean} `true` when the number is narcissistic.
  *
  * @function isNarcissisticNumber
  * @memberof Maths

@@ -1,22 +1,23 @@
 /**
- * Re-maps a number from one range to another
+ * Re-maps a number from one range to another, keeping its relative position.
+ *
+ * The result is not clamped: values outside the source range map outside the target range.
  *
  * @example
- * // map(value, fromRangeStart, fromRangeEnd, toRangeStart, toRangeEnd)
- * map(-10, 0, 100, 0, 1000) // returns -100
- * map(0, 0, 100, 0, 1000) // returns 0
- * map(10, 0, 100, 0, 1000) // returns 100
- * map(50, 0, 100, 0, 1000) // returns 500
- * map(1000, 0, 100, 0, 1000) // returns 10000
+ * map(-10, 0, 100, 0, 1000); // -100
+ * map(0, 0, 100, 0, 1000); // 0
+ * map(10, 0, 100, 0, 1000); // 100
+ * map(50, 0, 100, 0, 1000); // 500
+ * map(1000, 0, 100, 0, 1000); // 10000
  *
- * @param {number} value - The number to be re-mapped
- * @param {number} fromRangeStart - The start of the range the number is currently in
- * @param {number} fromRangeEnd - The end of the range the number is currently in
- * @param {number} toRangeStart - The start of the range the number should be mapped to
- * @param {number} toRangeEnd - The end of the range the number should be mapped to
- * @returns {number} - The re-mapped number
+ * @param {number} value - The number to re-map.
+ * @param {number} start1 - The start of the range the number is currently in.
+ * @param {number} end1 - The end of the range the number is currently in.
+ * @param {number} start2 - The start of the target range.
+ * @param {number} end2 - The end of the target range.
+ * @returns {number} The re-mapped number.
  *
  * @function map
  * @memberof Maths
  */
-export function map(value: number, start1: any, end1: any, start2: any, end2: any): number;
+export function map(value: number, start1: number, end1: number, start2: number, end2: number): number;

@@ -1,14 +1,18 @@
 /**
+ * Splits an array into smaller arrays of a given size.
  *
- * Splits an array into smaller arrays of a specified size.
+ * The last chunk holds the remaining elements and can be smaller. The original array is not changed.
+ * `size` must be a positive integer.
  *
  * @example chunk(["A", "B", "C", "D", "E", "F", "G"], 2); // [["A", "B"], ["C", "D"], ["E", "F"], ["G"]]
+ * @example chunk([1, 2, 3]); // [[1], [2], [3]]
  *
- * @param {Array} array - the array to split into smaller arrays
- * @param {number} size - the number of elements to split
- * @returns an array of smaller arrays
+ * @template T
+ * @param {Array<T>} array - The array to split.
+ * @param {number} [size=1] - The maximum number of elements in each chunk.
+ * @returns {Array<Array<T>>} A new array of chunks.
  *
  * @function chunk
  * @memberof Arrays
  */
-export function chunk(array: any[], size?: number): any[][];
+export function chunk<T>(array: Array<T>, size?: number): Array<Array<T>>;

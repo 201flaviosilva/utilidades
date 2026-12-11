@@ -1,101 +1,108 @@
 /**
  * @class EventSystem
- * @classdesc A simple event system
+ * @classdesc A minimal publish/subscribe event emitter: register listeners by event name and call them with `emit`.
  *
  * @example
- * // Normal Event
+ * // Normal event
  * const events = new EventSystem();
  * events.on("test", (num1, num2) => { console.log(num1, num2); });
- * events.emit("test", 1, 2);
+ * events.emit("test", 1, 2); // logs 1 2
  * events.off("test");
- * events.emit("test", 3, 4); // Nothing happens
+ * events.emit("test", 3, 4); // nothing happens
  *
  * @example
- * // Once Event
+ * // Once event: after the first emit, every listener of "testOnce" is removed (see `once`)
  * const events = new EventSystem();
- * events.on("testOnce", (num1, num2) => { console.log("testOnceOn", num1, num2); });
  * events.once("testOnce", (num1, num2) => { console.log("testOnceOnce", num1, num2); });
- * events.emit("testOnce", 5, 6);
+ * events.emit("testOnce", 5, 6); // logs "testOnceOnce" 5 6
+ * events.emit("testOnce", 7, 8); // nothing happens
  */
 export class EventSystem {
     /**
-     * Events
+     * The registered listeners, by event name.
+     * @type {Object<string, Function[]>}
      * @private
      */
     private events;
     /**
-     * Start listening the event
+     * Registers a listener for the event. A listener can be added several times and is then called once per registration.
      *
      * @example events.on("eventName", (num1, num2) => { console.log(num1, num2); });
      *
-     * @param {string} event - the event name
-     * @param {function} callback - a function callback
+     * @param {string} event - The event name.
+     * @param {Function} callback - The function called with the arguments given to `emit`.
      * @returns {void}
      * @memberof EventSystem
      */
     on(event: string, callback: Function): void;
     /**
-     * Dispatch the event to the listeners
+     * Calls every listener of the event, in registration order, with the given arguments.
+     * Does nothing if the event has no listeners.
      *
      * @example events.emit("eventName", 1, 2);
      *
-     * @param {string} event - event name
-     * @param  {...any} args - all arguments to pass
+     * @param {string} event - The event name.
+     * @param {...*} args - The arguments passed to each listener.
      * @returns {void}
      * @memberof EventSystem
      */
     emit(event: string, ...args: any[]): void;
     /**
-     * Remove the listener
+     * Removes every listener of the event.
      *
      * @example events.off("eventName");
      *
-     * @param {string} event - event name
+     * @param {string} event - The event name.
      * @returns {void}
      * @memberof EventSystem
      */
     off(event: string): void;
     /**
-     * Listening the event but just only one time
+     * Registers a listener that runs on the next `emit` of the event only.
+     *
+     * Note: after it runs, it calls `off(event)`, which removes **every** listener of that event,
+     * including the ones added with `on`.
      *
      * @example events.once("eventName", (num1, num2) => { console.log("testOnceOnce", num1, num2); });
      *
-     * @param {string} event - the event name
-     * @param {function} callback - a function callback
+     * @param {string} event - The event name.
+     * @param {Function} callback - The function called with the arguments given to `emit`.
      * @returns {void}
      * @memberof EventSystem
      */
     once(event: string, callback: Function): void;
     /**
-     * Remove all the events
+     * Removes all listeners of all events.
      *
      * @example events.clear();
+     *
      * @returns {void}
      * @memberof EventSystem
      */
     clear(): void;
     /**
-     * Check if the event exists
+     * Checks whether the event has listeners registered.
      *
-     * @param {string} event - th event name
-     * @returns {boolean}
+     * @example
+     * events.has("eventName"); // false
+     * events.on("eventName", () => {});
+     * events.has("eventName"); // true
+     *
+     * @param {string} event - The event name.
+     * @returns {boolean} `true` if the event has been registered and not removed.
      * @memberof EventSystem
      */
     has(event: string): boolean;
 }
 /**
+ * A shared `EventSystem` instance, to use one event bus across the whole application.
  *
  * @example
- * // Normal Event
  * EventSystemInstance.on("test", (num1, num2) => { console.log(num1, num2); });
- * EventSystemInstance.emit("test", 1, 2);
+ * EventSystemInstance.emit("test", 1, 2); // logs 1 2
  * EventSystemInstance.off("test");
- * EventSystemInstance.emit("test", 3, 4);
+ * EventSystemInstance.emit("test", 3, 4); // nothing happens
  *
- * @example
- * // Once Event
- * EventSystemInstance.on("testOnce", (num1, num2) => { console.log("testOnceOn", num1, num2); });
- * EventSystemInstance.once("testOnce", (num1, num2) => { console.log("testOnceOnce", num1, num2); });
- * EventSystemInstance.emit("testOnce", 5, 6);
+ * @type {EventSystem}
  */
 export const EventSystemInstance: EventSystem;
