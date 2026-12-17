@@ -28,7 +28,7 @@
     "np": "^8.0.4",
     "typescript": "^5.4.5",
     "vite": "^4.5.3",
-    "vitest": "^0.31.4"
+    "vitest": "^4.1.11"
   },
   "files": [
     "README.md",
